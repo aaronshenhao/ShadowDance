@@ -1,5 +1,9 @@
 import bagel.*;
 
+import java.io.FileReader;
+import java.util.ArrayList;
+import java.util.Scanner;
+
 /**
  * Skeleton Code for SWEN20003 Project 2, Semester 2, 2023
  * Please enter your name below
@@ -11,17 +15,14 @@ public class ShadowDance extends AbstractGame  {
     private final static String GAME_TITLE = "SHADOW DANCE";
     private final Image BACKGROUND_IMAGE = new Image("res/background.png");
 
+    private final LaneManager laneManager = new LaneManager(this);
+
+    private int frame = 0;
 
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
-    }
 
-    /**
-     * Method used to read file and create objects (you can change
-     * this method as you wish).
-     */
-    private void readCSV() {
-
+        laneManager.loadLevel("res/level1.csv");
     }
 
     /**
@@ -44,5 +45,12 @@ public class ShadowDance extends AbstractGame  {
         }
         BACKGROUND_IMAGE.draw(Window.getWidth()/2.0, Window.getHeight()/2.0);
 
+        laneManager.update();
+        laneManager.render();
+        frame += 1;
+    }
+
+    public int getFrame() {
+        return frame;
     }
 }
