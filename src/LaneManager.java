@@ -47,6 +47,7 @@ public class LaneManager {
         addQueuedNotes();
         for (Lane lane : lanes.values()) {
             lane.update();
+            checkOutOfBounds(lane);
         }
     }
 
@@ -93,17 +94,25 @@ public class LaneManager {
         final double dist = lane.pressNote();
         final int score;
 
-        if (dist <= PERFECT_MAX_DIST) {
-            score = PERFECT_SCORE;
-        } else if (dist <= GOOD_MAX_DIST) {
-            score = GOOD_SCORE;
-        } else if (dist <= BAD_MAX_DIST) {
-            score = BAD_SCORE;
+        if (dist < 0 || dist > BAD_MAX_DIST) {
+            gameManager.updateScore(Scores.MISS);
+        } else if (dist > GOOD_MAX_DIST) {
+            gameManager.updateScore(Scores.BAD);
+        } else if (dist > PERFECT_MAX_DIST) {
+            gameManager.updateScore(Scores.GOOD);
         } else {
-            score = MISS_SCORE;
+            gameManager.updateScore(Scores.PERFECT);
         }
+    }
 
-        gameManager.incScore(score);
+    /**
+     * Check for notes going out of bounds, and apply penalty.
+     */
+    private void checkOutOfBounds(Lane lane) {
+        // Account for potentially more than one note going out of bounds at once, if high note speeds.
+        for (int i = 0; i < lane.checkOutOfBounds(); i++) {
+            gameManager.updateScore(Scores.MISS);
+        }
     }
 
     /**
@@ -149,7 +158,7 @@ public class LaneManager {
                 throw new IllegalStateException("Unexpected value: " + type);
         }
 
-        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS));
+        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS, gameManager.getWindowHeight()));
     }
 
     private void addNote(String laneType, String noteType, int frame) {
