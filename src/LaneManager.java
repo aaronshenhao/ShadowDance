@@ -49,35 +49,12 @@ public class LaneManager {
     }
 
     public void handleInput(Input input) {
-        if (input.wasPressed(Keys.UP)) {
-            lanePress(lanes.get("Up"));
-        }
-        if (input.wasPressed(Keys.DOWN)) {
-            lanePress(lanes.get("Down"));
-
-        }
-        if (input.wasPressed(Keys.LEFT)) {
-            lanePress(lanes.get("Left"));
-
-        }
-        if (input.wasPressed(Keys.RIGHT)) {
-            lanePress(lanes.get("Right"));
-
-        }
-        if (input.wasReleased(Keys.UP)) {
-            laneRelease(lanes.get("Up"));
-        }
-        if (input.wasReleased(Keys.DOWN)) {
-            laneRelease(lanes.get("Down"));
-
-        }
-        if (input.wasReleased(Keys.LEFT)) {
-            laneRelease(lanes.get("Left"));
-
-        }
-        if (input.wasReleased(Keys.RIGHT)) {
-            laneRelease(lanes.get("Right"));
-
+        for (LaneConfig lane : LaneConfig.values()) {
+            if (input.wasPressed(lane.getBoundKey())) {
+                lanePress(lanes.get(lane.getLaneType()));
+            } else if (input.wasReleased(lane.getBoundKey())) {
+                laneRelease(lanes.get(lane.getLaneType()));
+            }
         }
     }
 
@@ -185,22 +162,40 @@ public class LaneManager {
             e.printStackTrace();
         }
     }
-
+    /**
+     * Adds a new lane to the lane list.
+     */
     public void addLane(String type, int xPos) {
-        final Image laneSprite = LaneSprite.getSprite(type);
+        final Image laneSprite = LaneConfig.getSprite(type);
 
         lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS, gameManager.getWindowHeight()));
     }
 
+    /**
+     * Adds a new note to the note queue.
+     */
     private void addNote(String laneType, String noteType, int frame) {
-        final Image noteSprite = NoteSprite.getSprite(laneType, noteType);
+        final Image noteSprite = NoteConfig.getSprite(laneType, noteType);
 
-        if (noteType.equals("Normal")) {
-            queuedNotes.add(new Note(noteType, laneType, noteSprite, frame, (int) lanes.get(laneType).getX(),
-                    NOTE_START_Y_POS));
-        } else if (noteType.equals("Hold")) {
-            queuedNotes.add(new HoldNote(noteType, laneType, noteSprite, frame, (int) lanes.get(laneType).getX(),
-                    NOTE_START_Y_POS));
+        // Initialize normal or hold notes and add to queue
+        switch (noteType) {
+            case "Normal":
+                queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame,
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                break;
+            case "Hold":
+                queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame, 
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                break;
+            case "Bomb":
+            case "DoubleScore":
+            case "SpeedUp":
+            case "SlowDown":
+                queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame,
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                break;
+            default:
+                throw new IllegalStateException("Unexpected value: " + noteType);
         }
     }
 

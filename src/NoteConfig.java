@@ -8,7 +8,7 @@ import java.util.Map;
  * It also contains methods for looking up the sprite, given the lane and note type.
  * Lane and note names are expected to be capitalized.
  */
-public enum NoteSprite {
+public enum NoteConfig {
     NOTE_UP("Up", "Normal", "res/noteUp.png"),
     NOTE_DOWN("Down", "Normal", "res/noteDown.png"),
     NOTE_LEFT("Left", "Normal", "res/noteLeft.png"),
@@ -30,12 +30,12 @@ public enum NoteSprite {
     private final String resourcePath;
 
     static {
-        for (NoteSprite sprite : NoteSprite.values()) {
+        for (NoteConfig sprite : NoteConfig.values()) {
             noteSpriteMap.put(Map.entry(sprite.laneType, sprite.noteType), new Image(sprite.resourcePath));
         }
     }
 
-    NoteSprite(String laneType, String noteType, String resourcePath) {
+    NoteConfig(String laneType, String noteType, String resourcePath) {
         this.laneType = laneType;
         this.noteType = noteType;
         this.resourcePath = resourcePath;

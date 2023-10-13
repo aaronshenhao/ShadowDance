@@ -31,7 +31,7 @@ public class ShadowDance extends AbstractGame  {
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
 
-        laneManager.loadLevel("res/custom_test.csv");
+        laneManager.loadLevel("res/level3.csv");
     }
 
     /**

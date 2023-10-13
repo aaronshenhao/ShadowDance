@@ -3,8 +3,8 @@ import bagel.Image;
 public class HoldNote extends Note {
     private final static int HALF_HEIGHT = 82;
 
-    public HoldNote(String type, String laneType, Image sprite, int frame, int x, int y) {
-        super(type, laneType, sprite, frame, x, y);
+    public HoldNote(String type, boolean special, String laneType, Image sprite, int frame, int x, int y) {
+        super(type, special, laneType, sprite, frame, x, y);
     }
 
     public double getYStart() {
