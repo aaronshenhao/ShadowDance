@@ -1,15 +1,15 @@
 import bagel.Image;
 
 import java.util.LinkedList;
-
-import static java.lang.Math.abs;
+import java.util.Queue;
 
 public class Lane extends Entity {
-    private final static int NOTE_CENTER_Y_POS = 657;
+    private final static int TARGET_Y = 657;
     private final String type;
     private final int max_y_bound;
 
     private final LinkedList<Note> notes = new LinkedList<>();
+    private HoldNote activeHoldNote = null;
 
     public Lane(String type, Image sprite, double x, double y, int max_y_bound) {
         this.type = type;
@@ -17,19 +17,6 @@ public class Lane extends Entity {
         this.x = x;
         this.y = y;
         this.max_y_bound = max_y_bound;
-    }
-
-    /**
-     * Returns the distance between the latest note and the lane. Will return null if no note in lane.
-     * @return The distance from the latest note to the target. Returns -1 if no notes.
-     */
-    public double pressNote() {
-        Note note = notes.poll();
-        if (note == null) {
-            return -1;
-        } else {
-            return abs(NOTE_CENTER_Y_POS - note.getY());
-        }
     }
 
     /**
@@ -71,5 +58,25 @@ public class Lane extends Entity {
 
     public String getType() {
         return type;
+    }
+
+    public Queue<Note> getNotes() {
+        return notes;
+    }
+
+    public int getTargetY() {
+        return TARGET_Y;
+    }
+
+    public void holdNote(HoldNote note) {
+        activeHoldNote = note;
+    }
+
+    public void unholdNote() {
+        activeHoldNote = null;
+    }
+
+    public HoldNote getActiveHoldNote() {
+        return activeHoldNote;
     }
 }

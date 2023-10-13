@@ -1,4 +1,4 @@
-public enum Scores {
+public enum ScoreLabel {
     PERFECT(10),
     GOOD(5),
     BAD(-1),
@@ -6,7 +6,7 @@ public enum Scores {
 
     private final int score;
 
-    Scores(int score) {
+    ScoreLabel(int score) {
         this.score = score;
     }
 

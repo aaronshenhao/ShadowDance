@@ -1,0 +1,17 @@
+import bagel.Image;
+
+public class HoldNote extends Note {
+    private final static int HALF_HEIGHT = 82;
+
+    public HoldNote(String type, String laneType, Image sprite, int frame, int x, int y) {
+        super(type, laneType, sprite, frame, x, y);
+    }
+
+    public double getYStart() {
+        return y + HALF_HEIGHT;
+    }
+
+    public double getYEnd() {
+        return y - HALF_HEIGHT;
+    }
+}

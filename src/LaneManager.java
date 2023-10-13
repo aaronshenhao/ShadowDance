@@ -5,34 +5,15 @@ import bagel.Keys;
 import java.io.FileReader;
 import java.util.*;
 
+import static java.lang.Math.abs;
+
 public class LaneManager {
-    private final static Image LANE_LEFT_SPRITE = new Image("res/laneLeft.png");
-    private final static Image LANE_RIGHT_SPRITE = new Image("res/laneRight.png");
-    private final static Image LANE_UP_SPRITE = new Image("res/laneUp.png");
-    private final static Image LANE_DOWN_SPRITE = new Image("res/laneDown.png");
-    private final static Image LANE_SPECIAL_SPRITE = new Image("res/laneSpecial.png");
-
-    private final static Image NOTE_LEFT_SPRITE = new Image("res/noteLeft.png");
-    private final static Image NOTE_RIGHT_SPRITE = new Image("res/noteRight.png");
-    private final static Image NOTE_UP_SPRITE = new Image("res/noteUp.png");
-    private final static Image NOTE_DOWN_SPRITE = new Image("res/noteDown.png");
-    private final static Image NOTE_2X_SPRITE = new Image("res/note2x.png");
-    private final static Image NOTE_BOMB_SPRITE = new Image("res/noteBomb.png");
-    private final static Image NOTE_SPEED_UP_SPRITE = new Image("res/noteSpeedUp.png");
-    private final static Image NOTE_SLOW_DOWN_SPRITE = new Image("res/noteSlowDown.png");
-
     private final static int LANE_CENTER_Y_POS = 384;
     private final static int NOTE_START_Y_POS = 100;
 
     private final static int PERFECT_MAX_DIST = 15;
     private final static int GOOD_MAX_DIST = 50;
     private final static int BAD_MAX_DIST = 100;
-
-
-    private final static int PERFECT_SCORE = 10;
-    private final static int GOOD_SCORE = 5;
-    private final static int BAD_SCORE = -1;
-    private final static int MISS_SCORE = -5;
 
     private final HashMap<String, Lane> lanes = new HashMap<>();
     private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
@@ -83,26 +64,97 @@ public class LaneManager {
             lanePress(lanes.get("Right"));
 
         }
+        if (input.wasReleased(Keys.UP)) {
+            laneRelease(lanes.get("Up"));
+        }
+        if (input.wasReleased(Keys.DOWN)) {
+            laneRelease(lanes.get("Down"));
+
+        }
+        if (input.wasReleased(Keys.LEFT)) {
+            laneRelease(lanes.get("Left"));
+
+        }
+        if (input.wasReleased(Keys.RIGHT)) {
+            laneRelease(lanes.get("Right"));
+
+        }
     }
 
     /**
-     * Calculates the score when a user presses a key for a lane.
+     * Calculates the score when a user presses a key for a lane. Also activates held notes in lanes.
+     *
      * @param lane
      */
     private void lanePress(Lane lane) {
         // Calculate distance of note from lane
-        final double dist = lane.pressNote();
-        final int score;
+        final double dist = pressNote(lane);
+        updateScore(dist);
+    }
 
+    /**
+     * Updates the game's score based on the note's distance from the target.
+     * @param dist
+     */
+    private void updateScore(double dist) {
         if (dist < 0 || dist > BAD_MAX_DIST) {
-            gameManager.updateScore(Scores.MISS);
+            gameManager.updateScore(ScoreLabel.MISS);
         } else if (dist > GOOD_MAX_DIST) {
-            gameManager.updateScore(Scores.BAD);
+            gameManager.updateScore(ScoreLabel.BAD);
         } else if (dist > PERFECT_MAX_DIST) {
-            gameManager.updateScore(Scores.GOOD);
+            gameManager.updateScore(ScoreLabel.GOOD);
         } else {
-            gameManager.updateScore(Scores.PERFECT);
+            gameManager.updateScore(ScoreLabel.PERFECT);
         }
+    }
+
+    /**
+     * Returns the distance between the pressed note from the target. Will return -1 if no notes in lane.
+     * Also handles held notes.
+     *
+     * @return The distance from the latest note to the target. Returns -1 if no notes.
+     */
+    private double pressNote(Lane lane) {
+        Queue<Note> notes = lane.getNotes();
+        Note note = notes.peek();
+        if (note == null) {
+            return -1;
+        } else if (note instanceof HoldNote) {
+            // Activate hold note.
+            HoldNote holdNote = (HoldNote) note; // TODO: Avoiding downcasting
+            lane.holdNote(holdNote);
+            return abs(lane.getTargetY() - holdNote.getYStart());
+        } else {
+            // Remove the note
+            notes.poll();
+            return abs(lane.getTargetY() - note.getY());
+        }
+    }
+
+    /**
+     * Calculates the score of held notes upon release and deactivate held notes in lane.
+     * @param lane
+     */
+    private void laneRelease(Lane lane) {
+        HoldNote note = lane.getActiveHoldNote();
+        if (lane.getActiveHoldNote() != null) {
+            // If there's an actively held note, calculate the distance.
+            final double dist = releaseNote(lane, note);
+            updateScore(dist);
+        }
+    }
+
+    /**
+     * Returns the distance between the released hold notes from the target. Also resets held note in lane.
+     *
+     * @return The distance from the released note from the target.
+     */
+    private double releaseNote(Lane lane, HoldNote note) {
+        // Reset the held note in the lane.
+        lane.unholdNote();
+        // Remove the note from the lane
+        lane.getNotes().poll();
+        return abs(lane.getTargetY() - note.getYEnd());
     }
 
     /**
@@ -111,7 +163,7 @@ public class LaneManager {
     private void checkOutOfBounds(Lane lane) {
         // Account for potentially more than one note going out of bounds at once, if high note speeds.
         for (int i = 0; i < lane.checkOutOfBounds(); i++) {
-            gameManager.updateScore(Scores.MISS);
+            gameManager.updateScore(ScoreLabel.MISS);
         }
     }
 
@@ -135,54 +187,21 @@ public class LaneManager {
     }
 
     public void addLane(String type, int xPos) {
-        final Image laneSprite;
-        final Keys key;
-
-        switch (type) {
-            case "Left":
-                laneSprite = LANE_LEFT_SPRITE;
-                break;
-            case "Right":
-                laneSprite = LANE_RIGHT_SPRITE;
-                break;
-            case "Up":
-                laneSprite = LANE_UP_SPRITE;
-                break;
-            case "Down":
-                laneSprite = LANE_DOWN_SPRITE;
-                break;
-            case "Special":
-                laneSprite = LANE_SPECIAL_SPRITE;
-                break;
-            default:
-                throw new IllegalStateException("Unexpected value: " + type);
-        }
+        final Image laneSprite = LaneSprite.getSprite(type);
 
         lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS, gameManager.getWindowHeight()));
     }
 
     private void addNote(String laneType, String noteType, int frame) {
-        final Image noteSprite;
+        final Image noteSprite = NoteSprite.getSprite(laneType, noteType);
 
-        switch (laneType) {
-            case "Left":
-                noteSprite = NOTE_LEFT_SPRITE;
-                break;
-            case "Right":
-                noteSprite = NOTE_RIGHT_SPRITE;
-                break;
-            case "Up":
-                noteSprite = NOTE_UP_SPRITE;
-                break;
-            case "Down":
-                noteSprite = NOTE_DOWN_SPRITE;
-                break;
-            default:
-                throw new IllegalStateException("Unexpected value: " + noteType);
+        if (noteType.equals("Normal")) {
+            queuedNotes.add(new Note(noteType, laneType, noteSprite, frame, (int) lanes.get(laneType).getX(),
+                    NOTE_START_Y_POS));
+        } else if (noteType.equals("Hold")) {
+            queuedNotes.add(new HoldNote(noteType, laneType, noteSprite, frame, (int) lanes.get(laneType).getX(),
+                    NOTE_START_Y_POS));
         }
-
-        queuedNotes.add(new Note(noteType, laneType, noteSprite, frame, (int) lanes.get(laneType).getX(),
-                NOTE_START_Y_POS));
     }
 
     private void reset() {

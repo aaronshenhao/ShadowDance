@@ -10,21 +10,28 @@ import static java.lang.Math.max;
 public class ShadowDance extends AbstractGame  {
     private final static int WINDOW_WIDTH = 1024;
     private final static int WINDOW_HEIGHT = 768;
+    private final static String GAME_TITLE = "SHADOW DANCE";
     private final static int SCORE_X = 30;
     private final static int SCORE_Y = 30;
-    private final static String GAME_TITLE = "SHADOW DANCE";
+    private final static int MESSAGE_LIFETIME = 30;
     private final Image BACKGROUND_IMAGE = new Image("res/background.png");
-    private final Font SCORE_FONT = new Font("res/FSO8BITR.ttf", 30);
+    private final static int SCORE_FONT_SIZE = 30;
+    private final static int MESSAGE_FONT_SIZE = 40;
+    private final Font SCORE_FONT = new Font("res/FSO8BITR.ttf", SCORE_FONT_SIZE);
+    private final Font MESSAGE_FONT = new Font("res/FSO8BITR.ttf", MESSAGE_FONT_SIZE);
 
     private final LaneManager laneManager = new LaneManager(this);
 
     private int frame = 0;
     private int score = 0;
 
+    private String activeMessage = null;
+    private int activeMessageLifetime = 0;
+
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
 
-        laneManager.loadLevel("res/level1.csv");
+        laneManager.loadLevel("res/custom_test.csv");
     }
 
     /**
@@ -44,24 +51,47 @@ public class ShadowDance extends AbstractGame  {
         if (input.wasPressed(Keys.ESCAPE)){
             Window.close();
         }
-        BACKGROUND_IMAGE.draw(Window.getWidth()/2.0, Window.getHeight()/2.0);
+        BACKGROUND_IMAGE.draw(WINDOW_WIDTH/2.0, WINDOW_HEIGHT/2.0);
 
         laneManager.update();
         laneManager.handleInput(input);
+
         laneManager.render();
-        frame += 1;
         SCORE_FONT.drawString("SCORE " + score, SCORE_X, SCORE_Y);
+
+        if (activeMessageLifetime > 0) {
+            final int x = (int) ((WINDOW_WIDTH - MESSAGE_FONT.getWidth(activeMessage))/2.0);
+            final int y = (int) ((WINDOW_HEIGHT - MESSAGE_FONT_SIZE)/2.0);
+            MESSAGE_FONT.drawString(activeMessage, x, y);
+            activeMessageLifetime -= 1;
+        }
+
+        frame += 1;
     }
 
     public int getFrame() {
         return frame;
     }
 
-    public void updateScore(Scores score) {
+    /**
+     * Updates the score based on pre-defined scores.
+     * @param score An enum that associates each score type with its point value.
+     */
+    public void updateScore(ScoreLabel score) {
         this.score += score.getScore();
 
         // Don't allow negative scores
         this.score = max(0, this.score);
+        displayMessage(score.toString());
+    }
+
+    private void displayMessage(String message) {
+        activeMessage = message;
+        activeMessageLifetime = MESSAGE_LIFETIME;
+    }
+
+    private void updateMessage() {
+
     }
 
     public int getWindowHeight() {

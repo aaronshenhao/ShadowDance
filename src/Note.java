@@ -34,4 +34,8 @@ public class Note extends Entity implements Comparable<Note> {
     public String getLaneType() {
         return laneType;
     }
+
+    public Object getType() {
+        return type;
+    }
 }
