@@ -1,9 +1,5 @@
 import bagel.*;
 
-import java.io.FileReader;
-import java.util.ArrayList;
-import java.util.Scanner;
-
 /**
  * Skeleton Code for SWEN20003 Project 2, Semester 2, 2023
  * Please enter your name below
@@ -18,6 +14,7 @@ public class ShadowDance extends AbstractGame  {
     private final LaneManager laneManager = new LaneManager(this);
 
     private int frame = 0;
+    private int score = 0;
 
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
@@ -39,18 +36,23 @@ public class ShadowDance extends AbstractGame  {
      */
     @Override
     protected void update(Input input) {
-
+        System.out.println(score);
         if (input.wasPressed(Keys.ESCAPE)){
             Window.close();
         }
         BACKGROUND_IMAGE.draw(Window.getWidth()/2.0, Window.getHeight()/2.0);
 
         laneManager.update();
+        laneManager.handleInput(input);
         laneManager.render();
         frame += 1;
     }
 
     public int getFrame() {
         return frame;
+    }
+
+    public void incScore(int score) {
+        this.score += score;
     }
 }

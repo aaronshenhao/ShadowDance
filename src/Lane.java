@@ -2,7 +2,10 @@ import bagel.Image;
 
 import java.util.LinkedList;
 
+import static java.lang.Math.abs;
+
 public class Lane extends Entity {
+    private final static int NOTE_CENTER_Y_POS = 657;
     private final String type;
 
     private final LinkedList<Note> notes = new LinkedList<>();
@@ -12,6 +15,18 @@ public class Lane extends Entity {
         this.sprite = sprite;
         this.x = x;
         this.y = y;
+    }
+
+    /**
+     * Returns the distance between the latest note and the lane. Will return null if no note in lane.
+     */
+    public Double pressNote() {
+        Note note = notes.poll();
+        if (note == null) {
+            return null;
+        } else {
+            return abs(NOTE_CENTER_Y_POS - note.getY());
+        }
     }
 
     @Override

@@ -1,11 +1,13 @@
 import bagel.Image;
+import bagel.Input;
+import bagel.Keys;
 
 import java.io.FileReader;
 import java.util.*;
 
 public class LaneManager {
     private final static Image LANE_LEFT_SPRITE = new Image("res/laneLeft.png");
-    private final static Image LANE_RIGHT_SRITE = new Image("res/laneRight.png");
+    private final static Image LANE_RIGHT_SPRITE = new Image("res/laneRight.png");
     private final static Image LANE_UP_SPRITE = new Image("res/laneUp.png");
     private final static Image LANE_DOWN_SPRITE = new Image("res/laneDown.png");
     private final static Image LANE_SPECIAL_SPRITE = new Image("res/laneSpecial.png");
@@ -21,6 +23,16 @@ public class LaneManager {
 
     private final static int LANE_CENTER_Y_POS = 384;
     private final static int NOTE_START_Y_POS = 100;
+
+    private final static int PERFECT_MAX_DIST = 15;
+    private final static int GOOD_MAX_DIST = 50;
+    private final static int BAD_MAX_DIST = 100;
+
+
+    private final static int PERFECT_SCORE = 10;
+    private final static int GOOD_SCORE = 5;
+    private final static int BAD_SCORE = -1;
+    private final static int MISS_SCORE = -5;
 
     private final HashMap<String, Lane> lanes = new HashMap<>();
     private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
@@ -54,6 +66,46 @@ public class LaneManager {
         }
     }
 
+    public void handleInput(Input input) {
+        if (input.wasPressed(Keys.UP)) {
+            lanePress(lanes.get("Up"));
+        }
+        if (input.wasPressed(Keys.DOWN)) {
+            lanePress(lanes.get("Down"));
+
+        }
+        if (input.wasPressed(Keys.LEFT)) {
+            lanePress(lanes.get("Left"));
+
+        }
+        if (input.wasPressed(Keys.RIGHT)) {
+            lanePress(lanes.get("Right"));
+
+        }
+    }
+
+    /**
+     * Calculates the score when a user presses a key for a lane.
+     * @param lane
+     */
+    private void lanePress(Lane lane) {
+        // Calculate distance of note from lane
+        final double dist = lane.pressNote();
+        final int score;
+
+        if (dist <= PERFECT_MAX_DIST) {
+            score = PERFECT_SCORE;
+        } else if (dist <= GOOD_MAX_DIST) {
+            score = GOOD_SCORE;
+        } else if (dist <= BAD_MAX_DIST) {
+            score = BAD_SCORE;
+        } else {
+            score = MISS_SCORE;
+        }
+
+        gameManager.incScore(score);
+    }
+
     /**
      * Method used to read file and create objects (you can change
      * this method as you wish).
@@ -74,29 +126,30 @@ public class LaneManager {
     }
 
     public void addLane(String type, int xPos) {
-        final Lane newLane;
+        final Image laneSprite;
+        final Keys key;
 
         switch (type) {
             case "Left":
-                newLane = new Lane(type, LANE_LEFT_SPRITE, xPos, LANE_CENTER_Y_POS);
+                laneSprite = LANE_LEFT_SPRITE;
                 break;
             case "Right":
-                newLane = new Lane(type, LANE_RIGHT_SRITE, xPos, LANE_CENTER_Y_POS);
+                laneSprite = LANE_RIGHT_SPRITE;
                 break;
             case "Up":
-                newLane = new Lane(type, LANE_UP_SPRITE, xPos, LANE_CENTER_Y_POS);
+                laneSprite = LANE_UP_SPRITE;
                 break;
             case "Down":
-                newLane = new Lane(type, LANE_DOWN_SPRITE, xPos, LANE_CENTER_Y_POS);
+                laneSprite = LANE_DOWN_SPRITE;
                 break;
             case "Special":
-                newLane = new Lane(type, LANE_SPECIAL_SPRITE, xPos, LANE_CENTER_Y_POS);
+                laneSprite = LANE_SPECIAL_SPRITE;
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + type);
         }
 
-        lanes.put(type, newLane);
+        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS));
     }
 
     private void addNote(String laneType, String noteType, int frame) {
