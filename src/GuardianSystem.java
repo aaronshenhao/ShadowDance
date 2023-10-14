@@ -3,6 +3,8 @@ import bagel.Input;
 import bagel.Keys;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 
 public class GuardianSystem {
     private static final int GUARDIAN_X = 800;
@@ -13,8 +15,8 @@ public class GuardianSystem {
 
     private final ShadowDance gameManager;
     private final Guardian guardian = new Guardian(GUARDIAN_X, GUARDIAN_Y, GUARDIAN_SPRITE);
-    private final ArrayList<Enemy> enemies;
-    private final ArrayList<Projectile> projectiles;
+    private final LinkedHashSet<Enemy> enemies;
+    private final LinkedHashSet<Projectile> projectiles;
 
     public GuardianSystem(ShadowDance gameManager) {
         this.gameManager = gameManager;
@@ -52,16 +54,12 @@ public class GuardianSystem {
             double vy = dy / dist * PROJECTILE_SPEED;
 
             // Launch projectile towards enemy
-            projectiles.add(new Projectile(guardian.getX(), guardian.getY(), vx, vy, PROJECTILE_SPRITE));
+            gameManager.addProjectile(new Projectile(guardian.getX(), guardian.getY(), vx, vy, PROJECTILE_SPRITE));
         }
     }
 
     private Enemy getNearestEnemy() {
-        if (enemies.isEmpty()) {
-            return null;
-        }
-
-        Enemy closestEnemy = enemies.get(0);
+        Enemy closestEnemy = null;
         double minDist = Double.POSITIVE_INFINITY;
 
         for (Enemy enemy : enemies) {

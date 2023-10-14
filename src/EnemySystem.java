@@ -1,7 +1,6 @@
 import bagel.Image;
 
-import java.sql.Array;
-import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.Random;
 
 public class EnemySystem {
@@ -13,7 +12,7 @@ public class EnemySystem {
     private static final int DEFAULT_SPEED = 1;
     private static final int ENEMY_SPAWN_FREQ = 50; // TODO: Temp value
 
-    private final ArrayList<Enemy> enemies;
+    private final LinkedHashSet<Enemy> enemies;
     private final Random randomNumberGenerator = new Random();
     private final ShadowDance gameManager;
 

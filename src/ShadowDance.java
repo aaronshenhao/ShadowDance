@@ -1,6 +1,5 @@
 import bagel.*;
 
-import java.security.Guard;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 
@@ -34,14 +33,15 @@ public class ShadowDance extends AbstractGame  {
     private int activeMessageLifetime = 0;
     private int scoreMultiplierLifetime = 0;
 
-    private final LinkedHashSet<Note> activeNotes = new LinkedHashSet<>();
+    private final LinkedHashSet<Note> notes = new LinkedHashSet<>();
     private final Guardian guardian = null;
-    private final ArrayList<Enemy> enemies = new ArrayList<>();
-    private final ArrayList<Projectile> projectiles = new ArrayList<>();
+    private final LinkedHashSet<Enemy> enemies = new LinkedHashSet<>();
+    private final LinkedHashSet<Projectile> projectiles = new LinkedHashSet<>();
 
     private final LaneSystem laneSystem = new LaneSystem(this);
     private final EnemySystem enemySystem = new EnemySystem(this);
     private final GuardianSystem guardianSystem = new GuardianSystem(this);
+    private final CollisionSystem collisionSystem = new CollisionSystem(this);
 
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
@@ -71,6 +71,7 @@ public class ShadowDance extends AbstractGame  {
         laneSystem.update(input);
         enemySystem.update();
         guardianSystem.update(input);
+        collisionSystem.update();
 
         SCORE_FONT.drawString("SCORE " + score, SCORE_X, SCORE_Y);
 
@@ -143,23 +144,57 @@ public class ShadowDance extends AbstractGame  {
         return guardian;
     }
 
-    public ArrayList<Enemy> getEnemies() {
+    public LinkedHashSet<Enemy> getEnemies() {
         return enemies;
     }
 
-    public ArrayList<Projectile> getProjectiles() {
+    public LinkedHashSet<Projectile> getProjectiles() {
         return projectiles;
     }
 
-    public LinkedHashSet<Note> getActiveNotes() {
-        return activeNotes;
+    public LinkedHashSet<Note> getNotes() {
+        return notes;
     }
 
-    public void addActiveNote(Note note) {
-        activeNotes.add(note);
+    public void addNote(Note note) {
+        notes.add(note);
     }
 
-    public void removeActiveNote(Note note) {
-        activeNotes.remove(note);
+    public void removeNote(Note note) {
+        notes.remove(note);
+    }
+
+    public void removeNotes(Iterable<Note> notes) {
+        for (Note note : notes) {
+            this.notes.remove(note);
+        }
+    }
+
+    public void addEnemy(Enemy enemy) {
+        enemies.add(enemy);
+    }
+
+    public void removeEnemy(Enemy enemy) {
+        enemies.remove(enemy);
+    }
+
+    public void removeEnemies(Iterable<Enemy> enemies) {
+        for (Enemy enemy : enemies) {
+            this.enemies.remove(enemy);
+        }
+    }
+
+    public void addProjectile(Projectile projectile) {
+        projectiles.add(projectile);
+    }
+
+    public void removeProjectile(Projectile projectile) {
+        projectiles.remove(projectile);
+    }
+
+    public void removeProjectiles(Iterable<Projectile> projectiles) {
+        for (Projectile projectile : projectiles) {
+            this.projectiles.remove(projectile);
+        }
     }
 }
