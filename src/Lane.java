@@ -10,6 +10,7 @@ public class Lane extends Entity {
 
     private final LinkedList<Note> notes = new LinkedList<>();
     private HoldNote activeHoldNote = null;
+    private int speedOffset = 1;
 
     public Lane(String type, Image sprite, double x, double y, int max_y_bound) {
         this.type = type;
@@ -39,7 +40,7 @@ public class Lane extends Entity {
     @Override
     public void update() {
         for (Note note : notes) {
-            note.update();
+            note.update(speedOffset);
             // TODO: Check out of bounds
         }
     }
@@ -78,5 +79,29 @@ public class Lane extends Entity {
 
     public HoldNote getActiveHoldNote() {
         return activeHoldNote;
+    }
+
+    /**
+     * Clears all notes in a lane, unbinds actively held notes.
+     */
+    public void clear() {
+        notes.clear();
+        activeHoldNote = null;
+    }
+
+    /**
+     * Increases speed of all notes by 1.
+     */
+    public void incSpeedOffset() {
+        speedOffset += 1;
+    }
+
+    /**
+     * Decreases speed of all notes by 1.
+     */
+    public void decSpeedOffset() {
+        speedOffset -= 1;
+        // Minimum speed is 1
+        speedOffset = Math.max(1, speedOffset);
     }
 }

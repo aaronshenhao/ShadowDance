@@ -24,6 +24,10 @@ public class Note extends Entity implements Comparable<Note> {
         this.y += speed;
     }
 
+    public void update(int speedOffset) {
+        this.y += speed + speedOffset;
+    }
+
     @Override
     public int compareTo(Note note) {
         return frame - note.frame;
@@ -37,7 +41,11 @@ public class Note extends Entity implements Comparable<Note> {
         return laneType;
     }
 
-    public Object getType() {
+    public String getType() {
         return type;
+    }
+
+    public boolean isSpecial() {
+        return special;
     }
 }

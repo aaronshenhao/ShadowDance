@@ -1,11 +1,8 @@
 import bagel.Image;
 import bagel.Input;
-import bagel.Keys;
 
 import java.io.FileReader;
 import java.util.*;
-
-import static java.lang.Math.abs;
 
 public class LaneManager {
     private final static int LANE_CENTER_Y_POS = 384;
@@ -14,6 +11,8 @@ public class LaneManager {
     private final static int PERFECT_MAX_DIST = 15;
     private final static int GOOD_MAX_DIST = 50;
     private final static int BAD_MAX_DIST = 100;
+
+    private final static int SPEED_UP_SLOW_DOWN_SCORE = 15;
 
     private final HashMap<String, Lane> lanes = new HashMap<>();
     private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
@@ -64,17 +63,81 @@ public class LaneManager {
      * @param lane
      */
     private void lanePress(Lane lane) {
-        // Calculate distance of note from lane
-        final double dist = pressNote(lane);
-        updateScore(dist);
+        // Get the note
+        Queue<Note> notes = lane.getNotes();
+        Note note = lane.getNotes().peek();
+
+        if (note == null) {
+            updateScore(null);
+        } else if (note instanceof HoldNote) {
+            // Handle the HoldNote press and update the score from the returned distance
+            updateScore(pressHoldNote(lane, (HoldNote) note));
+        } else {
+            // Remove note from lane
+            notes.poll();
+            if (note.isSpecial()) {
+                // Handle special note effects
+                handleSpecialNote(lane, note);
+            } else {
+                // Calculate distance of normal note from target and update the score
+                updateScore(pressNormalNote(lane, note));
+            }
+        }
+    }
+
+    private void handleSpecialNote(Lane lane, Note note) {
+        switch(note.getType()) {
+            case "Bomb":
+                // Clear all notes
+                lane.clear();
+                break;
+            case "DoubleScore":
+                gameManager.doubleScore();
+                break;
+            case "SpeedUp":
+                handleSpeedUp();
+                break;
+            case "SlowDown":
+                handleSlowDown();
+                break;
+        }
+    }
+
+    private void handleSpeedUp() {
+        gameManager.displayMessage("Speed Up");
+        gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
+        for (Lane lane : lanes.values()) {
+            lane.incSpeedOffset();
+        }
+    }
+
+    private void handleSlowDown() {
+        gameManager.displayMessage("Slow Down");
+        gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
+        for (Lane lane : lanes.values()) {
+            lane.decSpeedOffset();
+        }
+    }
+
+    /**
+     * Calculates the score of held notes upon release and deactivate held notes in lane.
+     * @param lane
+     */
+    private void laneRelease(Lane lane) {
+        HoldNote note = lane.getActiveHoldNote();
+        if (lane.getActiveHoldNote() != null) {
+            // Handle the HoldNote release and calculate the score from the returned distance
+            updateScore(releaseHoldNote(lane, note));
+        }
     }
 
     /**
      * Updates the game's score based on the note's distance from the target.
+     * Null distance means that there weren't any notes, which counts as a miss.
      * @param dist
      */
-    private void updateScore(double dist) {
-        if (dist < 0 || dist > BAD_MAX_DIST) {
+    private void updateScore(Double dist) {
+        if (dist == null || dist > BAD_MAX_DIST) {
             gameManager.updateScore(ScoreLabel.MISS);
         } else if (dist > GOOD_MAX_DIST) {
             gameManager.updateScore(ScoreLabel.BAD);
@@ -86,52 +149,36 @@ public class LaneManager {
     }
 
     /**
-     * Returns the distance between the pressed note from the target. Will return -1 if no notes in lane.
-     * Also handles held notes.
+     * Returns the distance between the pressed note and the target. Also sets held note in lane.
      *
-     * @return The distance from the latest note to the target. Returns -1 if no notes.
+     * @return The distance from the pressed note from the target.
      */
-    private double pressNote(Lane lane) {
-        Queue<Note> notes = lane.getNotes();
-        Note note = notes.peek();
-        if (note == null) {
-            return -1;
-        } else if (note instanceof HoldNote) {
-            // Activate hold note.
-            HoldNote holdNote = (HoldNote) note; // TODO: Avoiding downcasting
-            lane.holdNote(holdNote);
-            return abs(lane.getTargetY() - holdNote.getYStart());
-        } else {
-            // Remove the note
-            notes.poll();
-            return abs(lane.getTargetY() - note.getY());
-        }
+    private double pressNormalNote(Lane lane, Note note) {
+        return Math.abs(lane.getTargetY() - note.getY());
     }
 
     /**
-     * Calculates the score of held notes upon release and deactivate held notes in lane.
-     * @param lane
+     * Returns the distance between the pressed hold note and the target. Also sets held note in lane.
+     *
+     * @return The distance from the pressed note from the target.
      */
-    private void laneRelease(Lane lane) {
-        HoldNote note = lane.getActiveHoldNote();
-        if (lane.getActiveHoldNote() != null) {
-            // If there's an actively held note, calculate the distance.
-            final double dist = releaseNote(lane, note);
-            updateScore(dist);
-        }
+    private double pressHoldNote(Lane lane, HoldNote note) {
+        // Activate hold note.
+        lane.holdNote(note);
+        return Math.abs(lane.getTargetY() - note.getYStart());
     }
 
     /**
-     * Returns the distance between the released hold notes from the target. Also resets held note in lane.
+     * Returns the distance between the released hold note and the target. Also resets held note in lane.
      *
      * @return The distance from the released note from the target.
      */
-    private double releaseNote(Lane lane, HoldNote note) {
+    private double releaseHoldNote(Lane lane, HoldNote note) {
         // Reset the held note in the lane.
         lane.unholdNote();
         // Remove the note from the lane
         lane.getNotes().poll();
-        return abs(lane.getTargetY() - note.getYEnd());
+        return Math.abs(lane.getTargetY() - note.getYEnd());
     }
 
     /**
@@ -175,7 +222,14 @@ public class LaneManager {
      * Adds a new note to the note queue.
      */
     private void addNote(String laneType, String noteType, int frame) {
-        final Image noteSprite = NoteConfig.getSprite(laneType, noteType);
+        final Image noteSprite;
+
+        // Check if note is assigned to "Any" lane (in NoteConfig)
+        if (Objects.equals(noteType, "Bomb")) {
+            noteSprite = NoteConfig.getSprite("Any", noteType);
+        } else {
+            noteSprite = NoteConfig.getSprite(laneType, noteType);
+        }
 
         // Initialize normal or hold notes and add to queue
         switch (noteType) {

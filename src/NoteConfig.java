@@ -18,7 +18,7 @@ public enum NoteConfig {
     HOLD_NOTE_LEFT("Left", "Hold", "res/holdNoteLeft.png"),
     HOLD_NOTE_RIGHT("Right", "Hold", "res/holdNoteRight.png"),
     NOTE_2X("Special", "DoubleScore", "res/note2x.png"),
-    NOTE_BOMB("Special", "Bomb", "res/noteBomb.png"),
+    NOTE_BOMB("Any", "Bomb", "res/noteBomb.png"), // Special lane type
     NOTE_SPEED_UP("Special", "SpeedUp", "res/noteSpeedUp.png"),
     NOTE_SLOW_DOWN("Special", "SlowDown", "res/noteSlowDown.png"),
     ;

@@ -14,6 +14,7 @@ public class ShadowDance extends AbstractGame  {
     private final static int SCORE_X = 30;
     private final static int SCORE_Y = 30;
     private final static int MESSAGE_LIFETIME = 30;
+    private final static int SCORE_MULTIPLIER_LIFETIME = 480;
     private final Image BACKGROUND_IMAGE = new Image("res/background.png");
     private final static int SCORE_FONT_SIZE = 30;
     private final static int MESSAGE_FONT_SIZE = 40;
@@ -24,14 +25,17 @@ public class ShadowDance extends AbstractGame  {
 
     private int frame = 0;
     private int score = 0;
+    private int scoreMultiplier = 1;
 
     private String activeMessage = null;
+
     private int activeMessageLifetime = 0;
+    private int scoreMultiplierLifetime = 0;
 
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
 
-        laneManager.loadLevel("res/level3.csv");
+        laneManager.loadLevel("res/custom_test.csv");
     }
 
     /**
@@ -66,6 +70,12 @@ public class ShadowDance extends AbstractGame  {
             activeMessageLifetime -= 1;
         }
 
+        if (scoreMultiplierLifetime > 0) {
+            scoreMultiplierLifetime -= 1;
+        } else {
+            scoreMultiplier = 1;
+        }
+
         frame += 1;
     }
 
@@ -78,14 +88,14 @@ public class ShadowDance extends AbstractGame  {
      * @param score An enum that associates each score type with its point value.
      */
     public void updateScore(ScoreLabel score) {
-        this.score += score.getScore();
+        // Apply score multiplier and update score
+        this.score += scoreMultiplier * score.getScore();
 
-        // Don't allow negative scores
-        this.score = max(0, this.score);
+        // Display message corresponding to score
         displayMessage(score.toString());
     }
 
-    private void displayMessage(String message) {
+    public void displayMessage(String message) {
         activeMessage = message;
         activeMessageLifetime = MESSAGE_LIFETIME;
     }
@@ -100,5 +110,19 @@ public class ShadowDance extends AbstractGame  {
 
     public int getWindowWidth() {
         return WINDOW_WIDTH;
+    }
+
+    /** Doubles all scores (positive and negative). Effects stack.
+     */
+    public void doubleScore() {
+        scoreMultiplier *= 2;
+
+        // Reset score multiplier lifetime
+        scoreMultiplierLifetime = SCORE_MULTIPLIER_LIFETIME;
+        displayMessage("Double Score");
+    }
+
+    public void incScore(int score) {
+        this.score += score;
     }
 }
