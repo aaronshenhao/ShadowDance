@@ -20,8 +20,7 @@ public enum NoteConfig {
     NOTE_2X("Special", "DoubleScore", "res/note2x.png"),
     NOTE_BOMB("Any", "Bomb", "res/noteBomb.png"), // Special lane type
     NOTE_SPEED_UP("Special", "SpeedUp", "res/noteSpeedUp.png"),
-    NOTE_SLOW_DOWN("Special", "SlowDown", "res/noteSlowDown.png"),
-    ;
+    NOTE_SLOW_DOWN("Special", "SlowDown", "res/noteSlowDown.png");
 
     private static final HashMap<Map.Entry<String, String>, Image> noteSpriteMap = new HashMap<>();
 

@@ -4,9 +4,10 @@ import bagel.Input;
 import java.io.FileReader;
 import java.util.*;
 
-public class LaneManager {
+public class LaneSystem {
     private final static int LANE_CENTER_Y_POS = 384;
     private final static int NOTE_START_Y_POS = 100;
+    private final int DEFAULT_NOTE_SPEED = 2;
 
     private final static int PERFECT_MAX_DIST = 15;
     private final static int GOOD_MAX_DIST = 50;
@@ -19,32 +20,53 @@ public class LaneManager {
 
     private final ShadowDance gameManager;
 
-    public LaneManager(ShadowDance shadowDance) {
+    public LaneSystem(ShadowDance shadowDance) {
         gameManager = shadowDance;
     }
 
-    public void update() {
+    public void update(Input input) {
+        handleInput(input);
         addQueuedNotes();
         for (Lane lane : lanes.values()) {
             lane.update();
             checkOutOfBounds(lane);
         }
+        render();
     }
 
     /**
-     * Adds queued notes to their associated lane when it reaches their turn
+     * Adds (activate) queued notes into their associated lane when it reaches their turn.
      */
     private void addQueuedNotes() {
         int currentFrame = gameManager.getFrame();
         while (true) {
             Note note = queuedNotes.peek();
-            // Break if no queued notes or if queued note is not due yet
+            // Break if no queued notes or if next queued note is scheduled in a later frame
             if (note == null || note.getFrame() > currentFrame) {
                 break;
             }
-            // Transfer note to their lane and remove from queue.
-            lanes.get(note.getLaneType()).addNote(queuedNotes.poll());
+            // Remove from queued notes and activate note
+            activateNote(queuedNotes.poll());
         }
+
+    }
+
+    /**
+     * Makes sure active notes are added properly
+     */
+    private void activateNote(Note note) {
+        // Transfer the note to their designated lane and remove from queued notes queue.
+        lanes.get(note.getLaneType()).addNote(note);
+        // Maintain list of active notes in game manager
+        gameManager.addActiveNote(note);
+    }
+
+    /**
+     * Makes sure active notes are removed properly. Assumes the note is the first in its lane.
+     */
+    private void popNote(Note note) {
+        lanes.get(note.getLaneType()).pop();
+        gameManager.removeActiveNote(note);
     }
 
     public void handleInput(Input input) {
@@ -74,7 +96,7 @@ public class LaneManager {
             updateScore(pressHoldNote(lane, (HoldNote) note));
         } else {
             // Remove note from lane
-            notes.poll();
+            lane.pop();
             if (note.isSpecial()) {
                 // Handle special note effects
                 handleSpecialNote(lane, note);
@@ -90,9 +112,11 @@ public class LaneManager {
             case "Bomb":
                 // Clear all notes
                 lane.clear();
+                gameManager.displayMessage("Lane Clear");
                 break;
             case "DoubleScore":
                 gameManager.doubleScore();
+                gameManager.displayMessage("Double Score");
                 break;
             case "SpeedUp":
                 handleSpeedUp();
@@ -177,7 +201,7 @@ public class LaneManager {
         // Reset the held note in the lane.
         lane.unholdNote();
         // Remove the note from the lane
-        lane.getNotes().poll();
+        lane.pop();
         return Math.abs(lane.getTargetY() - note.getYEnd());
     }
 
@@ -185,8 +209,20 @@ public class LaneManager {
      * Check for notes going out of bounds, and apply penalty.
      */
     private void checkOutOfBounds(Lane lane) {
-        // Account for potentially more than one note going out of bounds at once, if high note speeds.
-        for (int i = 0; i < lane.checkOutOfBounds(); i++) {
+        int numOutOfBounds = 0;
+        Queue<Note> notes = lane.getNotes();
+
+        while (true) {
+            Note lowestNote = notes.peek();
+            if (lowestNote == null || lowestNote.getY() < gameManager.getWindowHeight()) {
+                break;
+            }
+            popNote(lowestNote);
+            numOutOfBounds += 1;
+        }
+
+        // Account for potentially more than one note going out of bounds at once, at high note speeds.
+        for (int i = 0; i < numOutOfBounds; i++) {
             gameManager.updateScore(ScoreLabel.MISS);
         }
     }
@@ -215,7 +251,7 @@ public class LaneManager {
     public void addLane(String type, int xPos) {
         final Image laneSprite = LaneConfig.getSprite(type);
 
-        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS, gameManager.getWindowHeight()));
+        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS));
     }
 
     /**
@@ -231,22 +267,22 @@ public class LaneManager {
             noteSprite = NoteConfig.getSprite(laneType, noteType);
         }
 
-        // Initialize normal or hold notes and add to queue
+        // Initialize normal, hold or special notes and add to queue
         switch (noteType) {
             case "Normal":
                 queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame,
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
                 break;
             case "Hold":
                 queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame, 
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
                 break;
             case "Bomb":
             case "DoubleScore":
             case "SpeedUp":
             case "SlowDown":
                 queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame,
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS));
+                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + noteType);

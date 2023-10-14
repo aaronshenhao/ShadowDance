@@ -1,5 +1,9 @@
 import bagel.*;
 
+import java.security.Guard;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+
 import static java.lang.Math.max;
 
 /**
@@ -21,8 +25,6 @@ public class ShadowDance extends AbstractGame  {
     private final Font SCORE_FONT = new Font("res/FSO8BITR.ttf", SCORE_FONT_SIZE);
     private final Font MESSAGE_FONT = new Font("res/FSO8BITR.ttf", MESSAGE_FONT_SIZE);
 
-    private final LaneManager laneManager = new LaneManager(this);
-
     private int frame = 0;
     private int score = 0;
     private int scoreMultiplier = 1;
@@ -32,10 +34,19 @@ public class ShadowDance extends AbstractGame  {
     private int activeMessageLifetime = 0;
     private int scoreMultiplierLifetime = 0;
 
+    private final LinkedHashSet<Note> activeNotes = new LinkedHashSet<>();
+    private final Guardian guardian = null;
+    private final ArrayList<Enemy> enemies = new ArrayList<>();
+    private final ArrayList<Projectile> projectiles = new ArrayList<>();
+
+    private final LaneSystem laneSystem = new LaneSystem(this);
+    private final EnemySystem enemySystem = new EnemySystem(this);
+    private final GuardianSystem guardianSystem = new GuardianSystem(this);
+
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
 
-        laneManager.loadLevel("res/custom_test.csv");
+        laneSystem.loadLevel("res/custom_test.csv");
     }
 
     /**
@@ -57,24 +68,14 @@ public class ShadowDance extends AbstractGame  {
         }
         BACKGROUND_IMAGE.draw(WINDOW_WIDTH/2.0, WINDOW_HEIGHT/2.0);
 
-        laneManager.update();
-        laneManager.handleInput(input);
+        laneSystem.update(input);
+        enemySystem.update();
+        guardianSystem.update(input);
 
-        laneManager.render();
         SCORE_FONT.drawString("SCORE " + score, SCORE_X, SCORE_Y);
 
-        if (activeMessageLifetime > 0) {
-            final int x = (int) ((WINDOW_WIDTH - MESSAGE_FONT.getWidth(activeMessage))/2.0);
-            final int y = (int) ((WINDOW_HEIGHT - MESSAGE_FONT_SIZE)/2.0);
-            MESSAGE_FONT.drawString(activeMessage, x, y);
-            activeMessageLifetime -= 1;
-        }
-
-        if (scoreMultiplierLifetime > 0) {
-            scoreMultiplierLifetime -= 1;
-        } else {
-            scoreMultiplier = 1;
-        }
+        updateMessage();
+        updateScoreMultiplier();
 
         frame += 1;
     }
@@ -95,13 +96,26 @@ public class ShadowDance extends AbstractGame  {
         displayMessage(score.toString());
     }
 
+    public void updateScoreMultiplier() {
+        if (scoreMultiplierLifetime > 0) {
+            scoreMultiplierLifetime -= 1;
+        } else {
+            scoreMultiplier = 1;
+        }
+    }
+
     public void displayMessage(String message) {
         activeMessage = message;
         activeMessageLifetime = MESSAGE_LIFETIME;
     }
 
     private void updateMessage() {
-
+        if (activeMessageLifetime > 0) {
+            final int x = (int) ((WINDOW_WIDTH - MESSAGE_FONT.getWidth(activeMessage))/2.0);
+            final int y = (int) ((WINDOW_HEIGHT - MESSAGE_FONT_SIZE)/2.0);
+            MESSAGE_FONT.drawString(activeMessage, x, y);
+            activeMessageLifetime -= 1;
+        }
     }
 
     public int getWindowHeight() {
@@ -119,10 +133,33 @@ public class ShadowDance extends AbstractGame  {
 
         // Reset score multiplier lifetime
         scoreMultiplierLifetime = SCORE_MULTIPLIER_LIFETIME;
-        displayMessage("Double Score");
     }
 
     public void incScore(int score) {
         this.score += score;
+    }
+
+    public Guardian getGuardian() {
+        return guardian;
+    }
+
+    public ArrayList<Enemy> getEnemies() {
+        return enemies;
+    }
+
+    public ArrayList<Projectile> getProjectiles() {
+        return projectiles;
+    }
+
+    public LinkedHashSet<Note> getActiveNotes() {
+        return activeNotes;
+    }
+
+    public void addActiveNote(Note note) {
+        activeNotes.add(note);
+    }
+
+    public void removeActiveNote(Note note) {
+        activeNotes.remove(note);
     }
 }

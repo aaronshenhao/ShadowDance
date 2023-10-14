@@ -6,35 +6,16 @@ import java.util.Queue;
 public class Lane extends Entity {
     private final static int TARGET_Y = 657;
     private final String type;
-    private final int max_y_bound;
 
     private final LinkedList<Note> notes = new LinkedList<>();
     private HoldNote activeHoldNote = null;
     private int speedOffset = 1;
 
-    public Lane(String type, Image sprite, double x, double y, int max_y_bound) {
+    public Lane(String type, Image sprite, double x, double y) {
         this.type = type;
         this.sprite = sprite;
         this.x = x;
         this.y = y;
-        this.max_y_bound = max_y_bound;
-    }
-
-    /**
-     * Detects out of bounds notes
-     * @return
-     */
-    public int checkOutOfBounds() {
-        int numOutOfBounds = 0;
-        while (true) {
-            Note lowestNote = notes.peek();
-            if (lowestNote == null || lowestNote.getY() < max_y_bound) {
-                break;
-            }
-            notes.poll();
-            numOutOfBounds += 1;
-        }
-        return numOutOfBounds;
     }
 
     @Override
@@ -103,5 +84,9 @@ public class Lane extends Entity {
         speedOffset -= 1;
         // Minimum speed is 1
         speedOffset = Math.max(1, speedOffset);
+    }
+
+    public void pop() {
+        notes.poll();
     }
 }
