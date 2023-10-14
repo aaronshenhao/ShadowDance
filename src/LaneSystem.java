@@ -12,6 +12,7 @@ public class LaneSystem {
     private final static int PERFECT_MAX_DIST = 15;
     private final static int GOOD_MAX_DIST = 50;
     private final static int BAD_MAX_DIST = 100;
+    private final static int SPECIAL_MAX_DIST = 50;
 
     private final static int SPEED_UP_SLOW_DOWN_SCORE = 15;
 
@@ -66,7 +67,7 @@ public class LaneSystem {
      */
     private void activateNote(Note note) {
         // Transfer the note to their designated lane and remove from queued notes queue.
-        lanes.get(note.getLaneType()).addNote(note);
+        note.getNoteComponent().getLane().addNote(note);
         // Maintain list of active notes in game manager
         gameManager.addNote(note);
     }
@@ -74,13 +75,19 @@ public class LaneSystem {
     /**
      * Makes sure active notes are removed properly. Assumes the note is the first in its lane.
      */
-    private void popNote(Note note) {
-        lanes.get(note.getLaneType()).pop();
-        gameManager.removeNote(note);
+    private void popNote(Lane lane) {
+        // Remove note in lane, and in game manager
+        gameManager.removeNote(lane.pop());
     }
 
     public void handleInput(Input input) {
         for (LaneConfig lane : LaneConfig.values()) {
+            // Don't try and get lanes that aren't in the current level
+            if (!lanes.containsKey(lane.getLaneType())) {
+                continue;
+            }
+
+            // Check keys associated with each lane
             if (input.wasPressed(lane.getBoundKey())) {
                 lanePress(lanes.get(lane.getLaneType()));
             } else if (input.wasReleased(lane.getBoundKey())) {
@@ -96,28 +103,34 @@ public class LaneSystem {
      */
     private void lanePress(Lane lane) {
         // Get the note
-        Queue<Note> notes = lane.getNotes();
-        Note note = lane.getNotes().peek();
+        Note note = lane.peek();
 
         if (note == null) {
             updateScore(null);
         } else if (note instanceof HoldNote) {
             // Handle the HoldNote press and update the score from the returned distance
-            updateScore(pressHoldNote(lane, (HoldNote) note));
+            // Activate hold note.
+            updateScore(handleHoldNote(lane, (HoldNote) note));
         } else {
             // Remove note from lane
-            popNote(note);
+            popNote(lane);
             if (note.isSpecial()) {
                 // Handle special note effects
                 handleSpecialNote(lane, note);
             } else {
                 // Calculate distance of normal note from target and update the score
-                updateScore(pressNormalNote(lane, note));
+                updateScore(calculateNoteDist(lane, note));
             }
         }
     }
 
     private void handleSpecialNote(Lane lane, Note note) {
+        // Check if within range of target, otherwise nothing happens
+        if (calculateNoteDist(lane, note) > SPECIAL_MAX_DIST) {
+            return;
+        }
+
+        // Apply special note effects
         switch (note.getType()) {
             case "Bomb":
                 // Clear all notes
@@ -194,11 +207,11 @@ public class LaneSystem {
     }
 
     /**
-     * Returns the distance between the pressed note and the target. Also sets held note in lane.
+     * Returns the distance between the pressed note and the target.
      *
      * @return The distance from the pressed note from the target.
      */
-    private double pressNormalNote(Lane lane, Note note) {
+    private double calculateNoteDist(Lane lane, Note note) {
         return Math.abs(lane.getTargetY() - note.getY());
     }
 
@@ -207,8 +220,7 @@ public class LaneSystem {
      *
      * @return The distance from the pressed note from the target.
      */
-    private double pressHoldNote(Lane lane, HoldNote note) {
-        // Activate hold note.
+    private double handleHoldNote(Lane lane, HoldNote note) {
         lane.holdNote(note);
         return Math.abs(lane.getTargetY() - note.getYStart());
     }
@@ -222,7 +234,7 @@ public class LaneSystem {
         // Reset the held note in the lane.
         lane.unholdNote();
         // Remove the note from the lane
-        popNote(note);
+        popNote(lane);
         return Math.abs(lane.getTargetY() - note.getYEnd());
     }
 
@@ -230,20 +242,13 @@ public class LaneSystem {
      * Check for notes going out of bounds, and apply penalty.
      */
     private void checkOutOfBounds(Lane lane) {
-        int numOutOfBounds = 0;
-        Queue<Note> notes = lane.getNotes();
-
+        // Account for potentially more than one note going out of bounds at once, at high note speeds.
         while (true) {
-            Note lowestNote = notes.peek();
+            Note lowestNote = lane.peek();
             if (lowestNote == null || lowestNote.getY() < gameManager.getWindowHeight()) {
                 break;
             }
-            popNote(lowestNote);
-            numOutOfBounds += 1;
-        }
-
-        // Account for potentially more than one note going out of bounds at once, at high note speeds.
-        for (int i = 0; i < numOutOfBounds; i++) {
+            popNote(lane);
             gameManager.updateScore(ScoreLabel.MISS);
         }
     }
@@ -289,22 +294,26 @@ public class LaneSystem {
             noteSprite = NoteConfig.getSprite(laneType, noteType);
         }
 
+        Lane lane = lanes.get(laneType);
+        NoteComponent noteComponent = new NoteComponent(lane);
+        int x = (int) lane.getX();
+
         // Initialize normal, hold or special notes and add to queue
         switch (noteType) {
             case "Normal":
-                queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame,
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
+                queuedNotes.add(new Note(noteComponent, noteType, false, laneType, noteSprite, frame, x,
+                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
                 break;
             case "Hold":
-                queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame,
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
+                queuedNotes.add(new HoldNote(noteComponent, noteType, false, laneType, noteSprite, frame, x,
+                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
                 break;
             case "Bomb":
             case "DoubleScore":
             case "SpeedUp":
             case "SlowDown":
-                queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame,
-                        (int) lanes.get(laneType).getX(), NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
+                queuedNotes.add(new Note(noteComponent, noteType, true, laneType, noteSprite, frame, x,
+                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED + speedOffset));
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + noteType);

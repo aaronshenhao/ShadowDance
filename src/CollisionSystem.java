@@ -47,6 +47,10 @@ public class CollisionSystem {
             }
         }
 
+        // Remove note reference from lane
+        for (Note note : notesToRemove) {
+            note.getNoteComponent().getLane().removeNote(note);
+        }
         // Remove colliding entities from game manager
         gameManager.removeNotes(notesToRemove);
         gameManager.removeEnemies(enemiesToRemove);

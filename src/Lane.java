@@ -1,13 +1,13 @@
 import bagel.Image;
 
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
 
 public class Lane extends Entity {
     private final static int TARGET_Y = 657;
     private final String type;
 
-    private final LinkedList<Note> notes = new LinkedList<>();
+    private final LinkedHashSet<Note> notes = new LinkedHashSet<>();
     private HoldNote activeHoldNote = null;
 
     public Lane(String type, Image sprite, double x, double y) {
@@ -26,11 +26,15 @@ public class Lane extends Entity {
         notes.add(note);
     }
 
+    public void removeNote(Note note) {
+        notes.remove(note);
+    }
+
     public String getType() {
         return type;
     }
 
-    public Queue<Note> getNotes() {
+    public LinkedHashSet<Note> getNotes() {
         return notes;
     }
 
@@ -58,7 +62,17 @@ public class Lane extends Entity {
         activeHoldNote = null;
     }
 
-    public void pop() {
-        notes.poll();
+    public Note peek() {
+        Iterator<Note> iter = notes.iterator();
+        if (iter.hasNext()) {
+            return iter.next();
+        }
+        return null;
+    }
+
+    public Note pop() {
+        Note note = peek();
+        notes.remove(peek());
+        return note;
     }
 }
