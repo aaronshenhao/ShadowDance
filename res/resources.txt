@@ -1,6 +1,6 @@
 Sources for the resources in this project:
 
-track1.wav: Cruising Down 8bit Lane - Monument_Music https://pixabay.com/music/search/genre/video%20games/
+track1.wav: Cruising Down 8bit ShadowDance.ShadowDance.Entities.Lane - Monument_Music https://pixabay.com/music/search/genre/video%20games/
 track2.wav: Pixel Plains - Ketyri https://pixabay.com/music/search/genre/video%20games/
 tracl3.wav: Lady of the 80’s - Grand_Project https://pixabay.com/music/search/genre/video%20games/
 

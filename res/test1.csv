@@ -1,7 +1,7 @@
-Lane,Left,282
-Lane,Right,742
-Lane,Up,432
-Lane,Down,592
+ShadowDance.ShadowDance.Entities.Lane,Left,282
+ShadowDance.ShadowDance.Entities.Lane,Right,742
+ShadowDance.ShadowDance.Entities.Lane,Up,432
+ShadowDance.ShadowDance.Entities.Lane,Down,592
 Up,Normal,100
 Down,Normal,200
 Up,Normal,300
