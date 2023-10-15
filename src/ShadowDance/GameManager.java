@@ -1,8 +1,8 @@
 package ShadowDance;
 
-import ShadowDance.Config.ScoreLabel;
-import ShadowDance.Entities.*;
-import ShadowDance.GameSystems.GameSystem;
+import ShadowDance.config.ScoreLabel;
+import ShadowDance.entities.*;
+import ShadowDance.systems.GameSystem;
 import bagel.*;
 
 import java.util.*;
@@ -182,10 +182,7 @@ public class GameManager  {
         }
 
         // Check no queued notes
-        if (queuedNotes.isEmpty()) {
-            return false;
-        }
-        return true;
+        return !queuedNotes.isEmpty();
     }
 
     public PriorityQueue<Note> getQueuedNotes() {

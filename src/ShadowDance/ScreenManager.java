@@ -1,6 +1,6 @@
 package ShadowDance;
 
-import ShadowDance.Screens.*;
+import ShadowDance.screens.*;
 import bagel.Input;
 
 public class ScreenManager {

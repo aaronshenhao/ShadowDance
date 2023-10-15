@@ -1,0 +1,31 @@
+package ShadowDance.systems;
+
+import ShadowDance.entities.*;
+import ShadowDance.GameManager;
+import bagel.Input;
+
+public class UpdateSystem extends GameSystem {
+    public UpdateSystem(GameManager gameManager) {
+        super(gameManager);
+    }
+
+    @Override
+    public void update(Input input) {
+        // Update and render everything
+
+        for (Lane lane : gameManager.getLanes().values()) {
+            lane.update();
+            for (Note note : lane.getNotes()) {
+                note.update();
+            }
+        }
+
+        for (Enemy enemy : gameManager.getEnemies()) {
+            enemy.update();
+        }
+
+        for (Projectile projectile : gameManager.getProjectiles()) {
+            projectile.update();
+        }
+    }
+}

@@ -1,7 +1,8 @@
 package ShadowDance;
 
-import ShadowDance.Config.*;
-import ShadowDance.Entities.*;
+import ShadowDance.config.*;
+import ShadowDance.entities.*;
+import ShadowDance.util.Vector2D;
 import bagel.Image;
 
 import java.io.FileReader;
@@ -30,7 +31,7 @@ public class Loader {
         try (Scanner scanner = new Scanner(new FileReader(worldFilePath))) {
             while (scanner.hasNextLine()) {
                 String[] row = scanner.nextLine().split(",");
-                if (row[0].equals("ShadowDance.ShadowDance.Entities.Lane")) {
+                if (row[0].equals("Lane")) {
                     addLane(row[1], Integer.parseInt(row[2]));
                 } else {
                     addNote(row[0], row[1], Integer.parseInt(row[2]));
@@ -47,7 +48,7 @@ public class Loader {
     private void addLane(String type, int xPos) {
         final Image laneSprite = LaneConfig.getSprite(type);
 
-        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS));
+        lanes.put(type, new Lane(type, laneSprite, new Vector2D(xPos, LANE_CENTER_Y_POS)));
     }
 
     /**
@@ -64,24 +65,24 @@ public class Loader {
         }
 
         Lane lane = lanes.get(laneType);
-        int x = (int) lane.getX();
+        Vector2D position = new Vector2D(lane.getX(), NOTE_START_Y_POS);
 
         // Initialize normal, hold or special notes and add to queue
         switch (noteType) {
             case "Normal":
-                queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, GameManager.DEFAULT_NOTE_SPEED));
+                queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame, position,
+                        GameManager.DEFAULT_NOTE_SPEED));
                 break;
             case "Hold":
-                queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, GameManager.DEFAULT_NOTE_SPEED));
+                queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame, position,
+                        GameManager.DEFAULT_NOTE_SPEED));
                 break;
             case "Bomb":
             case "DoubleScore":
             case "SpeedUp":
             case "SlowDown":
-                queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, GameManager.DEFAULT_NOTE_SPEED));
+                queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame, position,
+                        GameManager.DEFAULT_NOTE_SPEED));
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + noteType);

@@ -1,6 +1,6 @@
-ShadowDance.ShadowDance.Entities.Lane,Special,150
-ShadowDance.ShadowDance.Entities.Lane,Right,592
-ShadowDance.ShadowDance.Entities.Lane,Left,432
+Lane,Special,150
+Lane,Right,592
+Lane,Left,432
 Left,Hold,123
 Right,Hold,123
 Right,Normal,395

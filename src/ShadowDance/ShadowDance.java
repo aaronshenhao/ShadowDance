@@ -12,7 +12,8 @@ public class ShadowDance extends AbstractGame  {
     private final static int WINDOW_HEIGHT = 768;
     private final static String GAME_TITLE = "SHADOW DANCE";
 
-    ScreenManager screenManager = new ScreenManager();
+    // If change this to static, gets an EXCEPTION_ACCESS_VIOLATION (0xc0000005) message
+    private final ScreenManager screenManager = new ScreenManager();
 
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);
@@ -36,13 +37,5 @@ public class ShadowDance extends AbstractGame  {
             Window.close();
         }
         screenManager.update(input);
-    }
-
-    public int getWindowHeight() {
-        return WINDOW_HEIGHT;
-    }
-
-    public int getWindowWidth() {
-        return WINDOW_WIDTH;
     }
 }
