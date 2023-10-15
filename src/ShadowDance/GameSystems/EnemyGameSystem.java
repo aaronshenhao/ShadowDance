@@ -34,13 +34,12 @@ public class EnemyGameSystem extends GameSystem {
             spawnEnemy();
         }
 
-        updateAndRenderEnemies();
+        updateEnemies();
     }
 
-    private void updateAndRenderEnemies() {
+    private void updateEnemies() {
         for (Enemy enemy : enemies) {
             enemy.update();
-            enemy.render();
         }
     }
 

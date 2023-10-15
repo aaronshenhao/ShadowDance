@@ -47,7 +47,6 @@ public class LaneGameSystem extends GameSystem {
             }
             checkOutOfBounds(lane);
         }
-        render();
     }
 
     /**
@@ -321,12 +320,5 @@ public class LaneGameSystem extends GameSystem {
         lanes.clear();
     }
 
-    public void render() {
-        for (Lane lane : lanes.values()) {
-            lane.render();
-            for (Note note : lane.getNotes()) {
-                note.render();
-            }
-        }
-    }
+
 }

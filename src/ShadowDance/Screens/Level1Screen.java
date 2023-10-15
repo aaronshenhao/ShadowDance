@@ -10,6 +10,8 @@ public class Level1Screen extends LevelScreen {
     public Level1Screen(ScreenManager screenManager) {
         super(screenManager, TARGET_SCORE);
         gameManager = new GameManager(WORLD_FILE_PATH);
-        gameManager.addSystems(new LaneGameSystem(gameManager));
+        gameManager.addSystems(new UpdateSystem(gameManager),
+                new LaneGameSystem(gameManager),
+                new RenderSystem(gameManager));
     }
 }

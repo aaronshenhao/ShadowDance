@@ -21,6 +21,7 @@ public class GuardianGameSystem extends GameSystem {
 
     public GuardianGameSystem(GameManager gameManager) {
         super(gameManager);
+        gameManager.setGuardian(guardian);
         enemies = gameManager.getEnemies();
         projectiles = gameManager.getProjectiles();
     }
@@ -29,10 +30,8 @@ public class GuardianGameSystem extends GameSystem {
     public void update(Input input) {
         handleInput(input);
 
-        guardian.render();
         for(Projectile projectile : projectiles) {
             projectile.update();
-            projectile.render();
         }
     }
 

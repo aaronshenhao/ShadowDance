@@ -30,7 +30,7 @@ public class GameManager  {
 
     private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
     private final HashMap<String, Lane> lanes = new HashMap<>();
-    private final Guardian guardian = null;
+    private Guardian guardian = null;
     private final LinkedHashSet<Enemy> enemies = new LinkedHashSet<>();
     private final LinkedHashSet<Projectile> projectiles = new LinkedHashSet<>();
 
@@ -197,5 +197,9 @@ public class GameManager  {
 
     public int getScore() {
         return score;
+    }
+
+    public void setGuardian(Guardian guardian) {
+        this.guardian = guardian;
     }
 }
