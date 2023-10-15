@@ -1,5 +1,8 @@
 package ShadowDance.Config;
 
+/**
+ * Score labels with corresponding score values.
+ */
 public enum ScoreLabel {
     PERFECT(10),
     GOOD(5),
@@ -12,6 +15,9 @@ public enum ScoreLabel {
         this.score = score;
     }
 
+    /**
+     * @return the score corresponding to the label.
+     */
     public int getScore() {
         return score;
     }

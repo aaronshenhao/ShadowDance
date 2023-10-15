@@ -5,6 +5,12 @@ import bagel.Image;
 import java.util.Iterator;
 import java.util.LinkedHashSet;
 
+/**
+ * A Lane entity, which also acts as a container for notes, and keeps track of active hold notes.
+ *
+ * Ideally, it should know nothing about Note entities. This can be resolved in the future by using a
+ * component design pattern.
+ */
 public class Lane extends Entity {
     private final static int TARGET_Y = 657;
     private final String type;

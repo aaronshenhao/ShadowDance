@@ -2,6 +2,9 @@ package ShadowDance.Entities;
 
 import bagel.Image;
 
+/**
+ * Represents an entity. The entity will move between xMin and xMax at the defined speed.
+ */
 public class Enemy extends Entity {
     private int speed;
     private final int xMin;

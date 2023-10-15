@@ -8,7 +8,7 @@ import java.util.Map;
 /**
  * This enum groups each note's sprite with their associated lanes and note types.
  * It also contains methods for looking up the sprite, given the lane and note type.
- * ShadowDance.ShadowDance.Entities.Lane and note names are expected to be capitalized.
+ * Lane and note names are expected to be capitalized.
  */
 public enum NoteConfig {
     NOTE_UP("Up", "Normal", "res/noteUp.png"),

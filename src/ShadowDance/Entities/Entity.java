@@ -3,6 +3,12 @@ package ShadowDance.Entities;
 import bagel.Image;
 import bagel.Input;
 
+/**
+ * A generic class for entities. An entity has a sprite and a position. Basic getters, setters and rendering code
+ * implemented.
+ *
+ * Entities should ideally not know about each other, and interactions should be handled using systems.
+ */
 public abstract class Entity {
     protected double x;
     protected double y;

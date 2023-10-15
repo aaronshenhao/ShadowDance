@@ -8,7 +8,7 @@ import java.util.HashMap;
 /**
  * This enum groups each lane's sprite with their associated lane type and keybindings.
  * It also contains methods for looking up the sprite and bound key, given the lane type.
- * ShadowDance.ShadowDance.Entities.Lane names are expected to be capitalized.
+ * Lane and note names are expected to be capitalized.
  */
 public enum LaneConfig {
     LANE_UP         ("Up", "res/laneUp.png", Keys.UP),
@@ -37,15 +37,24 @@ public enum LaneConfig {
 
     /**
      * Returns a reference to the sprite image corresponding to the lane type.
+     *
+     * @param laneType the name of the lane.
+     * @return the sprite corresponding to the lane.
      */
     public static Image getSprite(String laneType) {
         return laneSpriteMap.get(laneType);
     }
 
+    /**
+     * @return the lane type.
+     */
     public String getLaneType() {
         return laneType;
     }
 
+    /**
+     * @return the bound key object.
+     */
     public Keys getBoundKey() {
         return boundKey;
     }
