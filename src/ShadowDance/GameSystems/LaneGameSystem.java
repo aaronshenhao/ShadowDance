@@ -11,10 +11,6 @@ import java.io.FileReader;
 import java.util.*;
 
 public class LaneGameSystem extends GameSystem {
-    private final static int LANE_CENTER_Y_POS = 384;
-    private final static int NOTE_START_Y_POS = 100;
-    private final int DEFAULT_NOTE_SPEED = 2;
-
     private final static int PERFECT_MAX_DIST = 15;
     private final static int GOOD_MAX_DIST = 50;
     private final static int BAD_MAX_DIST = 100;
@@ -32,14 +28,12 @@ public class LaneGameSystem extends GameSystem {
         super(gameManager);
         queuedNotes = gameManager.getQueuedNotes();
         lanes = gameManager.getLanes();
-        loadLevel();
     }
 
     public void update(Input input) {
         handleInput(input);
         addQueuedNotes();
 
-        // TODO: Refactor, delegate out of bounds, rendering and updates(?) to dedicated system
         for (Lane lane : lanes.values()) {
             lane.update();
             for (Note note : lane.getNotes()) {
@@ -62,7 +56,7 @@ public class LaneGameSystem extends GameSystem {
             }
 
             // Adjust speed to match current speed offset
-            note.setSpeed(DEFAULT_NOTE_SPEED + speedOffset);
+            note.setSpeed(GameManager.DEFAULT_NOTE_SPEED + speedOffset);
 
             // Remove from queued notes and activate note
             lanes.get(note.getLaneType()).addNote(queuedNotes.poll());
@@ -162,7 +156,7 @@ public class LaneGameSystem extends GameSystem {
     private void applySpeedOffset() {
         for (Lane lane : lanes.values()) {
             for (Note note : lane.getNotes()) {
-                note.setSpeed(DEFAULT_NOTE_SPEED + speedOffset);
+                note.setSpeed(GameManager.DEFAULT_NOTE_SPEED + speedOffset);
             }
         }
     }
@@ -249,76 +243,4 @@ public class LaneGameSystem extends GameSystem {
             }
         }
     }
-
-    /**
-     * Method used to read file and create objects (you can change
-     * this method as you wish).
-     */
-    public void loadLevel() {
-        try (Scanner scanner = new Scanner(new FileReader(gameManager.getWorldFilePath()))) {
-            while (scanner.hasNextLine()) {
-                String[] row = scanner.nextLine().split(",");
-                if (row[0].equals("ShadowDance.ShadowDance.Entities.Lane")) {
-                    addLane(row[1], Integer.parseInt(row[2]));
-                } else {
-                    addNote(row[0], row[1], Integer.parseInt(row[2]));
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * Adds a new lane to the lane list.
-     */
-    public void addLane(String type, int xPos) {
-        final Image laneSprite = LaneConfig.getSprite(type);
-
-        lanes.put(type, new Lane(type, laneSprite, xPos, LANE_CENTER_Y_POS));
-    }
-
-    /**
-     * Adds a new note to the note queue.
-     */
-    private void addNote(String laneType, String noteType, int frame) {
-        final Image noteSprite;
-
-        // Check if note is assigned to "Any" lane (in ShadowDance.ShadowDance.Config.NoteConfig)
-        if (Objects.equals(noteType, "Bomb")) {
-            noteSprite = NoteConfig.getSprite("Any", noteType);
-        } else {
-            noteSprite = NoteConfig.getSprite(laneType, noteType);
-        }
-
-        Lane lane = lanes.get(laneType);
-        int x = (int) lane.getX();
-
-        // Initialize normal, hold or special notes and add to queue
-        switch (noteType) {
-            case "Normal":
-                queuedNotes.add(new Note(noteType, false, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
-                break;
-            case "Hold":
-                queuedNotes.add(new HoldNote(noteType, false, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
-                break;
-            case "Bomb":
-            case "DoubleScore":
-            case "SpeedUp":
-            case "SlowDown":
-                queuedNotes.add(new Note(noteType, true, laneType, noteSprite, frame, x,
-                        NOTE_START_Y_POS, DEFAULT_NOTE_SPEED));
-                break;
-            default:
-                throw new IllegalStateException("Unexpected value: " + noteType);
-        }
-    }
-
-    private void reset() {
-        lanes.clear();
-    }
-
-
 }

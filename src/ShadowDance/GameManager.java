@@ -17,7 +17,7 @@ public class GameManager  {
     private final static Font SCORE_FONT = new Font("res/FSO8BITR.ttf", SCORE_FONT_SIZE);
     private final static Font MESSAGE_FONT = new Font("res/FSO8BITR.ttf", MESSAGE_FONT_SIZE);
 
-    private final String worldFilePath;
+    public static final int DEFAULT_NOTE_SPEED = 2;
 
     private int frame = 0;
     private int score = 0;
@@ -37,7 +37,8 @@ public class GameManager  {
     private final ArrayList<GameSystem> gameSystems = new ArrayList<>();
 
     public GameManager(String worldFilePath) {
-        this.worldFilePath = worldFilePath;
+        Loader loader = new Loader(this);
+        loader.loadLevel(worldFilePath);
     }
 
     public void addSystems(GameSystem... gameSystems) {
@@ -166,10 +167,6 @@ public class GameManager  {
         for (Projectile projectile : projectiles) {
             this.projectiles.remove(projectile);
         }
-    }
-
-    public String getWorldFilePath() {
-        return worldFilePath;
     }
 
     /**
