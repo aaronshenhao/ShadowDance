@@ -2,28 +2,26 @@ import bagel.Image;
 import bagel.Input;
 import bagel.Keys;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 
-public class GuardianSystem {
+public class GuardianGameSystem extends GameSystem {
     private static final int GUARDIAN_X = 800;
     private static final int GUARDIAN_Y = 600;
     private static final int PROJECTILE_SPEED = 6;
     private static final Image GUARDIAN_SPRITE = new Image("res/guardian.png");
     private static final Image PROJECTILE_SPRITE = new Image("res/arrow.png");
 
-    private final ShadowDance gameManager;
     private final Guardian guardian = new Guardian(GUARDIAN_X, GUARDIAN_Y, GUARDIAN_SPRITE);
     private final LinkedHashSet<Enemy> enemies;
     private final LinkedHashSet<Projectile> projectiles;
 
-    public GuardianSystem(ShadowDance gameManager) {
-        this.gameManager = gameManager;
+    public GuardianGameSystem(GameManager gameManager) {
+        super(gameManager);
         enemies = gameManager.getEnemies();
         projectiles = gameManager.getProjectiles();
     }
 
+    @Override
     public void update(Input input) {
         handleInput(input);
 

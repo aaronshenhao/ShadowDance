@@ -1,28 +1,30 @@
 import bagel.Image;
+import bagel.Input;
 
 import java.util.LinkedHashSet;
 import java.util.Random;
 
-public class EnemySystem {
+public class EnemyGameSystem extends GameSystem {
     private static final Image ENEMY_SPRITE = new Image("res/enemy.png");
     private static final int ENEMY_MIN_X = 100;
     private static final int ENEMY_MAX_X = 900;
     private static final int ENEMY_MIN_Y = 100;
     private static final int ENEMY_MAX_Y = 500;
     private static final int DEFAULT_SPEED = 1;
-    private static final int ENEMY_SPAWN_FREQ = 50; // TODO: Temp value
+    private static final int ENEMY_SPAWN_FREQ = 600; // TODO: Temp value
 
     private final LinkedHashSet<Enemy> enemies;
     private final Random randomNumberGenerator = new Random();
-    private final ShadowDance gameManager;
 
-    public EnemySystem(ShadowDance shadowDance) {
-        gameManager = shadowDance;
+    public EnemyGameSystem(GameManager gameManager) {
+        super(gameManager);
         enemies = gameManager.getEnemies();
     }
 
-    public void update() {
+    @Override
+    public void update(Input input) {
         // Render enemy every number of set frames
+
         if ((gameManager.getFrame() + 1) % ENEMY_SPAWN_FREQ == 0) {
             spawnEnemy();
         }

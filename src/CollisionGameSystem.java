@@ -1,25 +1,25 @@
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.ListIterator;
+import bagel.Input;
 
-public class CollisionSystem {
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+
+public class CollisionGameSystem extends GameSystem {
     private static final int NOTE_ENEMY_COLLISION_DIST = 104;
     private static final int PROJECTILE_ENEMY_COLLISION_DIST = 62;
 
-    private final ShadowDance gameManager;
-
-    private final LinkedHashSet<Note> activeNotes;
+    private final HashMap<String, Lane> lanes;
     private final LinkedHashSet<Enemy> enemies;
     private final LinkedHashSet<Projectile> projectiles;
 
-    public CollisionSystem(ShadowDance gameManager) {
-        this.gameManager = gameManager;
-        activeNotes = gameManager.getNotes();
+    public CollisionGameSystem(GameManager gameManager) {
+        super(gameManager);
+        lanes = gameManager.getLanes();
         enemies = gameManager.getEnemies();
         projectiles = gameManager.getProjectiles();
     }
 
-    public void update() {
+    @Override
+    public void update(Input input) {
         handleCollisions();
     }
 
@@ -34,9 +34,11 @@ public class CollisionSystem {
 
         // Check for collisions
         for (Enemy enemy : enemies) {
-            for (Note note : activeNotes) {;
-                if (isColliding(enemy, note, NOTE_ENEMY_COLLISION_DIST)) {
-                    notesToRemove.add(note);
+            for (Lane lane : lanes.values()) {
+                for (Note note : lane.getNotes()) {;
+                    if (isColliding(enemy, note, NOTE_ENEMY_COLLISION_DIST)) {
+                        notesToRemove.add(note);
+                    }
                 }
             }
             for (Projectile projectile : projectiles) {
@@ -49,10 +51,9 @@ public class CollisionSystem {
 
         // Remove note reference from lane
         for (Note note : notesToRemove) {
-            note.getNoteComponent().getLane().removeNote(note);
+            lanes.get(note.getLaneType()).removeNote(note);
         }
         // Remove colliding entities from game manager
-        gameManager.removeNotes(notesToRemove);
         gameManager.removeEnemies(enemiesToRemove);
         gameManager.removeProjectiles(projectilesToRemove);
     }

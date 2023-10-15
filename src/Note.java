@@ -7,11 +7,8 @@ public class Note extends Entity implements Comparable<Note> {
     private final String laneType; // Decouple from Lane class, don't store direct reference to Lane.
     private final int frame;
 
-    private final NoteComponent noteComponent;
-
-    public Note(NoteComponent noteComponent, String type, boolean special, String laneType, Image sprite, int frame,
+    public Note(String type, boolean special, String laneType, Image sprite, int frame,
                 int x, int y, int speed) {
-        this.noteComponent = noteComponent;
         this.type = type;
         this.special = special;
         this.laneType = laneType;
@@ -54,8 +51,5 @@ public class Note extends Entity implements Comparable<Note> {
 
     public int getSpeed() {
         return speed;
-    }
-    public NoteComponent getNoteComponent() {
-        return noteComponent;
     }
 }
