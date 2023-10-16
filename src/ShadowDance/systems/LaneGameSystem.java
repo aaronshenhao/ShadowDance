@@ -1,5 +1,6 @@
 package ShadowDance.systems;
 
+import ShadowDance.components.NoteComponent;
 import ShadowDance.config.*;
 import ShadowDance.entities.*;
 
@@ -53,7 +54,7 @@ public class LaneGameSystem extends GameSystem {
             note.setSpeed(GameManager.DEFAULT_NOTE_SPEED + speedOffset);
 
             // Remove from queued notes and activate note
-            lanes.get(note.getLaneType()).addNote(queuedNotes.poll());
+            lanes.get(note.getLaneType()).addChild(queuedNotes.poll());
         }
 
     }
@@ -81,7 +82,7 @@ public class LaneGameSystem extends GameSystem {
      */
     private void lanePress(Lane lane) {
         // Get the note
-        Note note = lane.peek();
+        Note note = (Note) lane.peek();
 
         if (note == null) {
             updateScore(null);
@@ -91,7 +92,7 @@ public class LaneGameSystem extends GameSystem {
             updateScore(handleHoldNote(lane, (HoldNote) note));
         } else {
             // Remove note from lane
-            lane.pop();
+            lane.dequeue();
             if (note.isSpecial()) {
                 // Handle special note effects
                 handleSpecialNote(lane, note);
@@ -149,8 +150,9 @@ public class LaneGameSystem extends GameSystem {
      */
     private void applySpeedOffset() {
         for (Lane lane : lanes.values()) {
-            for (Note note : lane.getNotes()) {
-                note.setSpeed(GameManager.DEFAULT_NOTE_SPEED + speedOffset);
+            for (Entity note : lane.getChildren()) {
+                Note note2 = (Note) note;
+                note2.setSpeed(GameManager.DEFAULT_NOTE_SPEED + speedOffset);
             }
         }
     }
@@ -224,15 +226,15 @@ public class LaneGameSystem extends GameSystem {
     private void checkOutOfBounds(Lane lane) {
         // Account for potentially more than one note going out of bounds at once, at high note speeds.
         while (true) {
-            Note lowestNote = lane.peek();
-            if (lowestNote == null || lowestNote.getY() < gameManager.getWindowHeight()) {
+            Note nextNote = (Note) lane.peek();
+            if (nextNote == null || nextNote.getY() < gameManager.getWindowHeight()) {
                 break;
             }
             // Remove out of bounds notes
-            lane.pop();
+            lane.dequeue();
 
             // Apply miss to non-special notes
-            if (!lowestNote.isSpecial()) {
+            if (!nextNote.isSpecial()) {
                 gameManager.updateScore(ScoreLabel.MISS);
             }
         }

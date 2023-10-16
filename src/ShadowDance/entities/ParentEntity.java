@@ -2,7 +2,7 @@ package ShadowDance.entities;
 
 import java.util.Collection;
 
-abstract class ParentEntity<T extends Collection<Entity> & Iterable<Entity>> extends Entity {
+public abstract class ParentEntity<T extends Collection<Entity> & Iterable<Entity>> extends Entity {
     protected final T children;
 
     ParentEntity(T children) {
@@ -13,7 +13,20 @@ abstract class ParentEntity<T extends Collection<Entity> & Iterable<Entity>> ext
         this.children.add(child);
     }
 
+    public void removeChild(Entity child) {
+        this.children.remove(child);
+    }
+
     public T getChildren() {
         return children;
+    }
+
+    public void clearChildren() {
+        children.clear();
+    }
+
+    @Override
+    public boolean isParent() {
+        return true;
     }
 }

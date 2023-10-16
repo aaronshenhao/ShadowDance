@@ -12,32 +12,21 @@ import java.util.LinkedHashSet;
  * Ideally, it should know nothing about Note entities. This can be resolved in the future by using a
  * component design pattern.
  */
-public class Lane extends Entity {
+public class Lane extends ParentEntity<LinkedHashSet<Entity>> {
     private final static int TARGET_Y = 657;
     private final String type;
 
-    private final LinkedHashSet<Note> notes = new LinkedHashSet<>();
     private HoldNote activeHoldNote = null;
 
     public Lane(String type, Image sprite, Vector2D position) {
+        super(new LinkedHashSet<>());
         this.type = type;
         this.sprite = sprite;
         this.position = position;
     }
-    public void addNote(Note note) {
-        notes.add(note);
-    }
-
-    public void removeNote(Note note) {
-        notes.remove(note);
-    }
 
     public String getType() {
         return type;
-    }
-
-    public LinkedHashSet<Note> getNotes() {
-        return notes;
     }
 
     public int getTargetY() {
@@ -60,21 +49,21 @@ public class Lane extends Entity {
      * Clears all notes in a lane, unbinds actively held notes.
      */
     public void clear() {
-        notes.clear();
+        clearChildren();
         activeHoldNote = null;
     }
 
-    public Note peek() {
-        Iterator<Note> iter = notes.iterator();
+    public Entity peek() {
+        Iterator<Entity> iter = children.iterator();
         if (iter.hasNext()) {
             return iter.next();
         }
         return null;
     }
 
-    public Note pop() {
-        Note note = peek();
-        notes.remove(peek());
+    public Entity dequeue() {
+        Entity note = peek();
+        removeChild(note);
         return note;
     }
 }

@@ -15,7 +15,7 @@ public class UpdateSystem extends GameSystem {
 
         for (Lane lane : gameManager.getLanes().values()) {
             lane.update();
-            for (Note note : lane.getNotes()) {
+            for (Entity note : lane.getChildren()) {
                 note.update();
             }
         }

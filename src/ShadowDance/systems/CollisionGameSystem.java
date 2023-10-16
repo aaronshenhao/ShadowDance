@@ -40,9 +40,9 @@ public class CollisionGameSystem extends GameSystem {
         // Check for collisions
         for (Enemy enemy : enemies) {
             for (Lane lane : lanes.values()) {
-                for (Note note : lane.getNotes()) {
+                for (Entity note : lane.getChildren()) {
                     if (isColliding(enemy, note, NOTE_ENEMY_COLLISION_DIST)) {
-                        notesToRemove.add(note);
+                        notesToRemove.add((Note) note);
                     }
                 }
             }
@@ -56,7 +56,7 @@ public class CollisionGameSystem extends GameSystem {
 
         // Remove note reference from lane
         for (Note note : notesToRemove) {
-            lanes.get(note.getLaneType()).removeNote(note);
+            lanes.get(note.getLaneType()).removeChild(note);
         }
         // Remove colliding entities from game manager
         gameManager.removeEnemies(enemiesToRemove);

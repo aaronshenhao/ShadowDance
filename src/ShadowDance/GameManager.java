@@ -176,7 +176,7 @@ public class GameManager  {
     public boolean isActive() {
         // Check no notes in lanes
         for (Lane lane : lanes.values()) {
-            if (!lane.getNotes().isEmpty()) {
+            if (!lane.getChildren().isEmpty()) {
                 return true;
             }
         }

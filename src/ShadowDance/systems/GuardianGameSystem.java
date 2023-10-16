@@ -1,4 +1,5 @@
 package ShadowDance.systems;
+import ShadowDance.EntityManager;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
 
@@ -21,8 +22,9 @@ public class GuardianGameSystem extends GameSystem {
 
     public GuardianGameSystem(GameManager gameManager) {
         super(gameManager);
-        gameManager.setGuardian(guardian);
+//        gameManager.setGuardian(guardian);
         enemies = gameManager.getEnemies();
+        EntityManager.addEntity(guardian);
     }
 
     @Override
