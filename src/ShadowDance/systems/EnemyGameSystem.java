@@ -1,5 +1,6 @@
 package ShadowDance.systems;
 
+import ShadowDance.EntityManager;
 import ShadowDance.entities.*;
 
 import ShadowDance.GameManager;
@@ -7,9 +8,11 @@ import ShadowDance.util.Vector2D;
 import bagel.Image;
 import bagel.Input;
 
-import java.util.LinkedHashSet;
 import java.util.Random;
 
+/**
+ * A system that controls the spawning of enemies at fixed intervals.
+ */
 public class EnemyGameSystem extends GameSystem {
     private static final Image ENEMY_SPRITE = new Image("res/enemy.png");
     private static final int ENEMY_MIN_X = 100;
@@ -17,14 +20,12 @@ public class EnemyGameSystem extends GameSystem {
     private static final int ENEMY_MIN_Y = 100;
     private static final int ENEMY_MAX_Y = 500;
     private static final int DEFAULT_SPEED = 1;
-    private static final int ENEMY_SPAWN_FREQ = 600;
+    private static final int ENEMY_SPAWN_FREQ = 20;
 
-    private final LinkedHashSet<Enemy> enemies;
     private final Random randomNumberGenerator = new Random();
 
     public EnemyGameSystem(GameManager gameManager) {
         super(gameManager);
-        enemies = gameManager.getEnemies();
     }
 
     @Override
@@ -44,7 +45,7 @@ public class EnemyGameSystem extends GameSystem {
                 DEFAULT_SPEED;
 
         // Generate enemy
-        enemies.add(new Enemy(position, speed, ENEMY_MIN_X, ENEMY_MAX_X, ENEMY_SPRITE));
+        entityManager.addEntity(new Enemy(position, speed, ENEMY_MIN_X, ENEMY_MAX_X, ENEMY_SPRITE));
     }
 
     /**

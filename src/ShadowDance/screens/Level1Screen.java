@@ -3,6 +3,9 @@ package ShadowDance.screens;
 import ShadowDance.systems.*;
 import ShadowDance.*;
 
+/**
+ * Level 1 screen. Loads the GameManager with the necessary components.
+ */
 public class Level1Screen extends LevelScreen {
     private final static String WORLD_FILE_PATH = "res/level1.csv";
     private final static int TARGET_SCORE = 150;

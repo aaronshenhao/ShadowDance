@@ -8,7 +8,7 @@ import ShadowDance.GameManager;
 import bagel.Input;
 
 public class RenderSystem extends GameSystem {
-    TrackedEntitiesSet entities = EntityManager.trackEntitiesWith(RenderComponent.class);
+    TrackedEntitiesSet entities = entityManager.trackEntitiesWith(RenderComponent.class);
 
     public RenderSystem(GameManager gameManager) {
         super(gameManager);
@@ -26,14 +26,6 @@ public class RenderSystem extends GameSystem {
             for (Entity note : lane.getChildren()) {
                 note.render();
             }
-        }
-
-        for (Enemy enemy : gameManager.getEnemies()) {
-            enemy.render();
-        }
-
-        for (Projectile projectile : gameManager.getProjectiles()) {
-            projectile.render();
         }
     }
 }

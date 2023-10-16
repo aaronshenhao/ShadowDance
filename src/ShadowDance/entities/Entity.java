@@ -32,6 +32,10 @@ public abstract class Entity {
         return position.copy();
     }
 
+    public void addToPos(Vector2D vec) {
+        position.add(vec);
+    }
+
     public double getX() {
         return position.getX();
     }

@@ -6,6 +6,10 @@ import bagel.Image;
 import bagel.Input;
 import bagel.Window;
 
+/**
+ * A LevelScreen represents the current level's screen. It contains a GameManager object, which handles the game.
+ * This class also checks for the win conditions.
+ */
 public abstract class LevelScreen extends Screen {
     private final Image BACKGROUND_IMAGE = new Image("res/background.png");
     protected final int targetScore;

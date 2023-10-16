@@ -11,18 +11,19 @@ public class EntityManager {
     private static final HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet> trackedComponentSets = new HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet>();
 
     /**
-     * Start tracking entities with the given set of components. Returns a reference to the set of entities.
+     * Start tracking entities with the given set of components, if not already tracking.
+     * Returns a reference to the set of entities.
      *
      * @param components the set of components.
-     * @return a TrackedEntitiesSet, which will automatically update itself.
+     * @return a set of tracked entities, which will automatically update itself.
      */
-    public static TrackedEntitiesSet trackEntitiesWith(Class<? extends Component>... components) {
+    public TrackedEntitiesSet trackEntitiesWith(Class<? extends Component>... components) {
         // Convert components to a set
         HashSet<Class<? extends Component>> componentSet = new HashSet<>(List.of(components));
 
-        // If already tracking this set of components, skip.
+        // If already tracking this set of components return the set.
         if (trackedComponentSets.containsKey(componentSet)) {
-            return null;
+            return trackedComponentSets.get(componentSet);
         }
 
         // Track new set of entities that have these set of components
@@ -33,9 +34,9 @@ public class EntityManager {
      * Generates a set of existing entities that contain the set of the given components.
      *
      * @param componentSet the set of components.
-     * @return a TrackedEntitiesSet, which will automatically update itself.
+     * @return a set of tracked entities, which will automatically update itself.
      */
-    private static TrackedEntitiesSet startTracking(HashSet<Class<? extends Component>> componentSet) {
+    private TrackedEntitiesSet startTracking(HashSet<Class<? extends Component>> componentSet) {
         HashSet<Entity> trackedEntities = new HashSet<>();
 
         // Get all entities that contain all components in the set of components.
@@ -53,25 +54,10 @@ public class EntityManager {
     }
 
     /**
-     * Returns tracked entities with the given components. If no matches, will return an empty TrackedEntitiesSet.
-     * If the set of components is not currently being tracked, it returns null.
-     *
-     * @param components
-     * @return
-     */
-    public static TrackedEntitiesSet getTrackedEntitiesWith(Class<? extends Component>... components) {
-        // Convert components to a set
-        HashSet<Class<? extends Component>> componentSet = new HashSet<>(List.of(components));
-
-        // Return any matching entity sets which contains the components
-        return trackedComponentSets.get(componentSet);
-    }
-
-    /**
      * Adds an entity properly, and checks if its components matches any tracked component sets.
      * @param entity the new entity.
      */
-    public static void addEntity(Entity entity) {
+    public void addEntity(Entity entity) {
         // Add entity to tracked entities if it contains a set of tracked components
         for (Map.Entry<HashSet<Class<? extends Component>>, TrackedEntitiesSet> entry
                 : trackedComponentSets.entrySet()) {
@@ -85,7 +71,7 @@ public class EntityManager {
         entities.add(entity);
     }
 
-    private static boolean containsComponents(Entity entity, HashSet<Class<? extends Component>> componentSet) {
+    private boolean containsComponents(Entity entity, HashSet<Class<? extends Component>> componentSet) {
         return entity.getComponentClasses().containsAll(componentSet);
     }
 
@@ -93,7 +79,7 @@ public class EntityManager {
      * Removes an entity properly by unlinking any parents or children, as well as untracking it.
      * @param entity the entity to remove.
      */
-    public static void removeEntity(ParentEntity<?> entity) {
+    public void removeEntity(ParentEntity<?> entity) {
         stopTracking(entity);
         unlinkParents(entity);
         unlinkChildren(entity);
@@ -104,29 +90,35 @@ public class EntityManager {
      * Removes an entity properly by unlinking any parents or children.
      * @param entity the entity to remove.
      */
-    public static void removeEntity(Entity entity) {
+    public void removeEntity(Entity entity) {
         stopTracking(entity);
         unlinkChildren(entity);
         entities.remove(entity);
     }
 
-    private static void stopTracking(Entity entity) {
+    private void stopTracking(Entity entity) {
         for (TrackedEntitiesSet entitySet : trackedComponentSets.values()) {
             entitySet.remove(entity);
         }
     }
 
-    private static void unlinkParents(ParentEntity<?> entity) {
+    private void unlinkParents(ParentEntity<?> entity) {
         // Unlink parents
         for (Entity child : entity.getChildren()) {
             child.removeParent();
         }
     }
 
-    private static void unlinkChildren(Entity entity) {
+    private void unlinkChildren(Entity entity) {
         ParentEntity<?> parent = entity.getParent();
         if (parent != null) {
             parent.removeChild(entity);
+        }
+    }
+
+    public void removeEntities(Iterable<Entity> entities) {
+        for (Entity entity : entities) {
+            removeEntity(entity);
         }
     }
 }

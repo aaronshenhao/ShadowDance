@@ -28,15 +28,15 @@ public class GameManager  {
     private int activeMessageLifetime = 0;
     private int scoreMultiplierLifetime = 0;
 
+    EntityManager entityManager;
     private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
     private final HashMap<String, Lane> lanes = new HashMap<>();
-    private Guardian guardian = null;
-    private final LinkedHashSet<Enemy> enemies = new LinkedHashSet<>();
     private final LinkedHashSet<Projectile> projectiles = new LinkedHashSet<>();
 
     private final ArrayList<GameSystem> gameSystems = new ArrayList<>();
 
     public GameManager(String worldFilePath) {
+        entityManager = new EntityManager();
         Loader loader = new Loader(this);
         loader.loadLevel(worldFilePath);
     }
@@ -125,34 +125,12 @@ public class GameManager  {
         this.score += score;
     }
 
-    public Guardian getGuardian() {
-        return guardian;
-    }
-
-    public LinkedHashSet<Enemy> getEnemies() {
-        return enemies;
-    }
-
     public LinkedHashSet<Projectile> getProjectiles() {
         return projectiles;
     }
 
     public HashMap<String, Lane> getLanes() {
         return lanes;
-    }
-
-    public void addEnemy(Enemy enemy) {
-        enemies.add(enemy);
-    }
-
-    public void removeEnemy(Enemy enemy) {
-        enemies.remove(enemy);
-    }
-
-    public void removeEnemies(Iterable<Enemy> enemies) {
-        for (Enemy enemy : enemies) {
-            this.enemies.remove(enemy);
-        }
     }
 
     public void addProjectile(Projectile projectile) {
@@ -193,7 +171,7 @@ public class GameManager  {
         return score;
     }
 
-    public void setGuardian(Guardian guardian) {
-        this.guardian = guardian;
+    public EntityManager getEntityManager() {
+        return entityManager;
     }
 }

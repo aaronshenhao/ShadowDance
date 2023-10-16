@@ -1,5 +1,6 @@
 package ShadowDance.systems;
-import ShadowDance.EntityManager;
+import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.components.SideWaysMovementComponent;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
 
@@ -8,8 +9,10 @@ import bagel.Image;
 import bagel.Input;
 import bagel.Keys;
 
-import java.util.LinkedHashSet;
-
+/**
+ * This system controls the guardian's firing of projectiles at enemies. Enemies are  identified by entities
+ * that contain a SidewaysMovementComponent.
+ */
 public class GuardianGameSystem extends GameSystem {
     private static final int GUARDIAN_X = 800;
     private static final int GUARDIAN_Y = 600;
@@ -17,14 +20,17 @@ public class GuardianGameSystem extends GameSystem {
     private static final Image GUARDIAN_SPRITE = new Image("res/guardian.png");
     private static final Image PROJECTILE_SPRITE = new Image("res/arrow.png");
 
-    private final Guardian guardian = new Guardian(new Vector2D(GUARDIAN_X, GUARDIAN_Y), GUARDIAN_SPRITE);
-    private final LinkedHashSet<Enemy> enemies;
+    private final Guardian guardian;
+    private final TrackedEntitiesSet enemies;
 
     public GuardianGameSystem(GameManager gameManager) {
         super(gameManager);
-//        gameManager.setGuardian(guardian);
-        enemies = gameManager.getEnemies();
-        EntityManager.addEntity(guardian);
+
+        // Create a guardian, and get enemies.
+        guardian = new Guardian(new Vector2D(GUARDIAN_X, GUARDIAN_Y), GUARDIAN_SPRITE);
+        entityManager.addEntity(guardian);
+
+        enemies = entityManager.trackEntitiesWith(SideWaysMovementComponent.class);
     }
 
     @Override
@@ -32,7 +38,7 @@ public class GuardianGameSystem extends GameSystem {
         handleInput(input);
     }
 
-    public void handleInput(Input input) {
+    private void handleInput(Input input) {
         if (input.wasPressed(Keys.LEFT_SHIFT)) {
             // Fire an arrow towards the nearest enemy
             shootNearestEnemy();
@@ -40,21 +46,21 @@ public class GuardianGameSystem extends GameSystem {
     }
 
     private void shootNearestEnemy() {
-        Enemy enemy = getNearestEnemy();
+        Entity enemy = getNearestEnemy();
         if (enemy != null) {
             Vector2D origin = guardian.getPos();
             Vector2D velocity = enemy.getPos().sub(origin).setMag(PROJECTILE_SPEED);
 
             // Launch projectile towards enemy
-            gameManager.addProjectile(new Projectile(origin, velocity, PROJECTILE_SPRITE));
+            entityManager.addEntity(new Projectile(origin, velocity, PROJECTILE_SPRITE));
         }
     }
 
-    private Enemy getNearestEnemy() {
-        Enemy closestEnemy = null;
+    private Entity getNearestEnemy() {
+        Entity closestEnemy = null;
         double minDist2 = Double.POSITIVE_INFINITY;
 
-        for (Enemy enemy : enemies) {
+        for (Entity enemy : enemies) {
             // Check if enemy is closest
             double dist2 = guardian.getPos().sqDist(enemy.getPos());
             if (dist2 < minDist2) {
