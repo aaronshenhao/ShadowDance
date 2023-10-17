@@ -6,6 +6,11 @@ import ShadowDance.entities.Entity;
 
 import java.util.*;
 
+/**
+ * This class keeps track of all entities in the game. Systems ask this class to keep track of entities which contain
+ * a given set of components. This allows systems to easily maintain a reference to an up-to-date list of entities of
+ * interest.
+ */
 public class EntityManager {
     private final HashSet<Entity> entities = new HashSet<>();
     private final HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet> trackedComponentSets = new HashMap<>();
@@ -86,10 +91,6 @@ public class EntityManager {
 //        entities.remove(entity);
 //    }
 
-    /**
-     * Removes an entity properly by unlinking any parents or children.
-     * @param entity the entity to remove.
-     */
     public void removeEntity(Entity entity) {
         stopTracking(entity);
 //        unlinkChildren(entity);
@@ -116,6 +117,11 @@ public class EntityManager {
 //        }
 //    }
 
+    /**
+     * Removes an entity properly by unlinking any parents or children (this feature has been removed).
+     * This will also remove the entity if it is being tracked.
+     * @param entities an iterable object containing a list of entities to remove.
+     */
     public void removeEntities(Iterable<Entity> entities) {
         for (Entity entity : entities) {
             removeEntity(entity);

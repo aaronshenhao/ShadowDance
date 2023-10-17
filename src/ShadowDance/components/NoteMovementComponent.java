@@ -1,5 +1,8 @@
 package ShadowDance.components;
 
+/**
+ * A component containing a note's speed.
+ */
 public class NoteMovementComponent extends Component {
     private int speed;
 

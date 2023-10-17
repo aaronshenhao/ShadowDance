@@ -16,8 +16,9 @@ import java.sql.SQLOutput;
 import java.util.HashMap;
 
 /**
- * Handles the interaction between the player and notes. Updates scores and applies effects as notes are pressed or
- * missed.
+ * This system handles the interaction between player and notes. Notes can be missed by either pressing a key on an
+ * empty lane, letting a note go out of bounds, or being too far off a note. It also updates the score and handles
+ * any special note effects. This system should be called after only once all notes are loaded.
  */
 public class LaneSystem extends GameSystem {
     private final static int HALF_NOTE_HEIGHT = 82;
@@ -32,6 +33,10 @@ public class LaneSystem extends GameSystem {
     private final TrackedEntitiesSet lanes;
     private final HashMap<String, Entity> laneTypeMap = new HashMap<>();
 
+    /**
+     * Initializes the system.
+     * @param gameManager
+     */
     public LaneSystem(GameManager gameManager) {
         super(gameManager);
         lanes = entityManager.trackEntitiesWith(LaneComponent.class);
@@ -43,6 +48,11 @@ public class LaneSystem extends GameSystem {
         }
     }
 
+    /**
+     * Checks if any notes have gone out of bounds and handle valid key presses. It will also check whether if the
+     * lanes are empty.
+     * @param input the input object.
+     */
     @Override
     public void update(Input input) {
         handleInput(input);

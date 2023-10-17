@@ -4,8 +4,8 @@ package ShadowDance.components;
  * An entity with this component will just move from side to side between xMin and xMax.
  */
 public class SidewaysMovementComponent extends Component {
-    int xMin;
-    int xMax;
+    final int xMin;
+    final int xMax;
     private int speed;
 
     /**
@@ -20,26 +20,34 @@ public class SidewaysMovementComponent extends Component {
         this.speed = speed;
     }
 
+    /**
+     * The minimum x-coordinate before the entity turns around.
+     * @return the minimum x-coordinate.
+     */
     public int getXMin() {
         return xMin;
     }
 
-    public void setXMin(int xMin) {
-        this.xMin = xMin;
-    }
-
+    /**
+     * The maximum x-coordinate before the entity turns around.
+     * @return the maximum x-coordinate.
+     */
     public int getXMax() {
         return xMax;
     }
 
-    public void setXMax(int xMax) {
-        this.xMax = xMax;
-    }
-
+    /**
+     * Gets the speed of the entity. It'll flip when it gets to the edge.
+     * @returns the entity's speed.
+     */
     public int getSpeed() {
         return speed;
     }
 
+    /**
+     * Sets speed of the entity. It'll flip when it gets to the edge.
+     * @param speed the entity's speed.
+     */
     public void setSpeed(int speed) {
         this.speed = speed;
     }

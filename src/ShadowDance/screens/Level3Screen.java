@@ -10,8 +10,8 @@ public class Level3Screen extends LevelScreen {
     private final static String WORLD_FILE_PATH = "res/level3.csv";
     private final static int TARGET_SCORE = 350;
 
-    public Level3Screen(ScreenManager screenManager) {
-        super(screenManager, TARGET_SCORE);
+    public Level3Screen() {
+        super(TARGET_SCORE);
         gameManager = new GameManager(WORLD_FILE_PATH);
         gameManager.addSystems(new LoaderSystem(gameManager),
                                new NoteMovementSystem(gameManager),
@@ -21,6 +21,7 @@ public class Level3Screen extends LevelScreen {
                                new SidewaysMovementSystem(gameManager),
                                new MovementSystem(gameManager),
                                new CollisionSystem(gameManager),
+                               new OutOfBoundsSystem(gameManager),
                                new RenderSystem(gameManager));
     }
 }

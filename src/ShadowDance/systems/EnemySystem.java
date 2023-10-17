@@ -27,6 +27,10 @@ public class EnemySystem extends GameSystem {
         super(gameManager);
     }
 
+    /**
+     * Starts spawning an enemy if the set interval has elapsed.
+     * @param input an input object. Unused here.
+     */
     @Override
     public void update(Input input) {
         // Render enemy every number of set frames

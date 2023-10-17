@@ -10,7 +10,14 @@ import bagel.Image;
  */
 public class Lane extends Entity {
 
-    public Lane(String type, Image sprite, Vector2D position) {
+    /**
+     * Creates a new lane.
+     *
+     * @param type     an identifier for the type of lane. Should be capitalized.
+     * @param position a position vector, in pixels.
+     * @param sprite   a bagel.Image object.
+     */
+    public Lane(String type, Vector2D position, Image sprite) {
 //        super(new LinkedHashSet<>());
         this.position = position;
         addComponents(new RenderComponent(sprite),

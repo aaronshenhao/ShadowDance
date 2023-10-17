@@ -8,18 +8,17 @@ import bagel.*;
 
 import java.util.*;
 
+/**
+ * The central class that is responsible for this game. It maintains a list of systems which it calls on each frame,
+ * as well as holding the entity manager. It has a list of flags, such as whether there are any notes remaining.
+ * It also keeps track of game variables such as the score. Ideally, it should be a state manager, which can hold
+ * arbitrary values of any kind.
+ */
 public class GameManager  {
-    private final static int SCORE_X = 30;
-    private final static int SCORE_Y = 30;
     private final static int MESSAGE_LIFETIME = 30;
     private final static int SCORE_MULTIPLIER_LIFETIME = 480;
-    private final static int SCORE_FONT_SIZE = 30;
-    private final static int MESSAGE_FONT_SIZE = 40;
-    private final static Font SCORE_FONT = new Font("res/FSO8BITR.ttf", SCORE_FONT_SIZE);
-    private final static Font MESSAGE_FONT = new Font("res/FSO8BITR.ttf", MESSAGE_FONT_SIZE);
 
-
-    private int frame = 0;
+    private long frame = 0;
     private int score = 0;
     private int scoreMultiplier = 1;
     private int speedOffset = 0;
@@ -32,12 +31,14 @@ public class GameManager  {
     private int scoreMultiplierLifetime = 0;
 
     EntityManager entityManager;
-
-    private final String worldFilePath;
-//    private final HashMap<String, Lane> lanes = new HashMap<>();
-
     private final ArrayList<GameSystem> gameSystems = new ArrayList<>();
 
+    private final String worldFilePath;
+
+    /**
+     * Creates a game manager, with the world file path for a given level.
+     * @param worldFilePath
+     */
     public GameManager(String worldFilePath) {
         entityManager = new EntityManager();
         this.worldFilePath = worldFilePath;
@@ -56,15 +57,16 @@ public class GameManager  {
             gameSystem.update(input);
         }
 
-        SCORE_FONT.drawString("SCORE " + score, SCORE_X, SCORE_Y);
-
-        updateMessage();
         updateScoreMultiplier();
 
         frame += 1;
+
+        if (activeMessageLifetime > 0) {
+            activeMessageLifetime -= 1;
+        }
     }
 
-    public int getFrame() {
+    public long getFrame() {
         return frame;
     }
 
@@ -80,7 +82,7 @@ public class GameManager  {
         displayMessage(score.toString());
     }
 
-    public void updateScoreMultiplier() {
+    private void updateScoreMultiplier() {
         if (scoreMultiplierLifetime > 0) {
             scoreMultiplierLifetime -= 1;
         } else {
@@ -88,18 +90,13 @@ public class GameManager  {
         }
     }
 
+    /**
+     * Displays a score for a temporary period.
+     * @param message the message to display.
+     */
     public void displayMessage(String message) {
         activeMessage = message;
         activeMessageLifetime = MESSAGE_LIFETIME;
-    }
-
-    private void updateMessage() {
-        if (activeMessageLifetime > 0) {
-            final int x = (int) ((Window.getWidth() - MESSAGE_FONT.getWidth(activeMessage))/2.0);
-            final int y = (int) ((Window.getHeight() - MESSAGE_FONT_SIZE)/2.0);
-            MESSAGE_FONT.drawString(activeMessage, x, y);
-            activeMessageLifetime -= 1;
-        }
     }
 
     public int getWindowHeight() {
@@ -165,5 +162,13 @@ public class GameManager  {
 
     public void setHasActiveNotes(boolean value) {
         hasActiveNotes = value;
+    }
+
+    public String getActiveMessage() {
+        return activeMessage;
+    }
+
+    public int getActiveMessageLifetime() {
+        return activeMessageLifetime;
     }
 }

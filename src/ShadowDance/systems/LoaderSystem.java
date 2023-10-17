@@ -2,7 +2,6 @@ package ShadowDance.systems;
 
 import ShadowDance.GameManager;
 import ShadowDance.components.LaneComponent;
-import ShadowDance.components.MovementComponent;
 import ShadowDance.components.NoteComponent;
 import ShadowDance.config.*;
 import ShadowDance.entities.*;
@@ -44,7 +43,7 @@ public class LoaderSystem extends GameSystem {
      * Adds (activate) queued notes into their associated lane when it reaches their turn.
      */
     private void addQueuedNotes() {
-        int currentFrame = gameManager.getFrame();
+        long currentFrame = gameManager.getFrame();
         Note note = queuedNotes.peek();
 
         // Return if no queued notes.
@@ -90,7 +89,7 @@ public class LoaderSystem extends GameSystem {
     private void addLane(String type, int xPos) {
         final Image laneSprite = LaneConfig.getSprite(type);
 
-        Lane lane = new Lane(type, laneSprite, new Vector2D(xPos, LANE_CENTER_Y_POS));
+        Lane lane = new Lane(type, new Vector2D(xPos, LANE_CENTER_Y_POS), laneSprite);
         lanes.put(type, lane);
         entityManager.addEntity(lane);
     }
@@ -105,7 +104,7 @@ public class LoaderSystem extends GameSystem {
         Image noteSprite = NoteConfig.getSprite(laneType, noteType);
         boolean isSpecial = NoteConfig.isSpecial(noteType);
 
-        queuedNotes.add(new Note(noteType, isSpecial, lane, noteSprite, frame, position,
-                                 DEFAULT_NOTE_SPEED));
+        queuedNotes.add(new Note(noteType, isSpecial, lane, frame, position, DEFAULT_NOTE_SPEED, noteSprite
+        ));
     }
 }

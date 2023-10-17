@@ -14,15 +14,22 @@ public class NoteMovementSystem extends GameSystem {
 
     private final TrackedEntitiesSet entities;
 
+    /**
+     * Initializes the system.
+     * @param gameManager the game manager.
+     */
     public NoteMovementSystem(GameManager gameManager) {
         super(gameManager);
         entities = entityManager.trackEntitiesWith(NoteMovementComponent.class);
     }
 
+    /**
+     * Updates the position of all notes, and applies any speed modifiers.
+     * @param input the input object.
+     */
     @Override
     public void update(Input input) {
         for (Entity entity : entities) {
-            NoteMovementComponent component = entity.getComponent(NoteMovementComponent.class);
             // Apply any speed offsets as well
             entity.addToPos(0, DEFAULT_NOTE_SPEED + gameManager.getSpeedOffset());
         }

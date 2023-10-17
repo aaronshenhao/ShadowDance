@@ -20,17 +20,22 @@ public class CollisionSystem extends GameSystem {
     private static final int NOTE_ENEMY_COLLISION_DIST = 104;
     private static final int PROJECTILE_ENEMY_COLLISION_DIST = 62;
 
-    private final TrackedEntitiesSet notes;
-    private final TrackedEntitiesSet enemies;
-    private final TrackedEntitiesSet projectiles;
+    private final TrackedEntitiesSet notes = entityManager.trackEntitiesWith(NoteComponent.class);;
+    private final TrackedEntitiesSet enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
+    private final TrackedEntitiesSet projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
 
+    /**
+     * Initializes the system.
+     * @param gameManager the game manager.
+     */
     public CollisionSystem(GameManager gameManager) {
         super(gameManager);
-        notes = entityManager.trackEntitiesWith(NoteComponent.class);
-        enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
-        projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
     }
 
+    /**
+     * Checks for collisions.
+     * @param input an input object.
+     */
     @Override
     public void update(Input input) {
         handleCollisions();

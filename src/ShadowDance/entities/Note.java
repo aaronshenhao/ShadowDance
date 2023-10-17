@@ -11,8 +11,17 @@ import bagel.Image;
  */
 public class Note extends Entity {
 
-    public Note(String type, boolean special, Lane lane, Image sprite, int frame,
-                Vector2D position, int speed) {
+    /**
+     * Creates a new note.
+     * @param type an identifier for the type of note. Should be capitalized.
+     * @param special a boolean value representing whether a note is non-standard.
+     * @param lane a reference to the note's lane.
+     * @param frame the frame it spawns in.
+     * @param position the position vector, in pixels.
+     * @param speed the speed at which it falls, in pixels per frame.
+     * @param sprite a bagel.Image object representing the sprite.
+     */
+    public Note(String type, boolean special, Entity lane, int frame, Vector2D position, int speed, Image sprite) {
         this.position = position;
 
         addComponents(new RenderComponent(sprite),

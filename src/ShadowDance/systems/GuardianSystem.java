@@ -1,4 +1,5 @@
 package ShadowDance.systems;
+
 import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.entities.*;
@@ -10,8 +11,9 @@ import bagel.Input;
 import bagel.Keys;
 
 /**
- * This system controls the guardian's firing of projectiles at enemies. Enemies are  identified by entities
- * that contain a SidewaysMovementComponent.
+ * This system controls the guardian's firing of projectiles at enemies, as well as creating the guardian. Enemies are
+ * identified by entities that contain a SidewaysMovementComponent. The player can fire a projectile by pressing the
+ * left shift key.
  */
 public class GuardianSystem extends GameSystem {
     private static final int GUARDIAN_X = 800;
@@ -33,6 +35,10 @@ public class GuardianSystem extends GameSystem {
         enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
     }
 
+    /**
+     * Controls the firing of projectile when the fire key is pressed.
+     * @param input the input object.
+     */
     @Override
     public void update(Input input) {
         handleInput(input);

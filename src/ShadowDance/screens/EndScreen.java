@@ -18,12 +18,11 @@ public class EndScreen extends Screen {
     private final static Font INSTRUCTION_FONT = new Font("res/FSO8BITR.ttf", INSTRUCTION_FONT_SIZE);
 
     private final Image BACKGROUND_IMAGE = new Image("res/background.png");
-    private final boolean win;
+    private final boolean hasWon;
 
 
-    public EndScreen(ScreenManager screenManager, boolean win) {
-        super(screenManager);
-        this.win = win;
+    public EndScreen(boolean hasWon) {
+        this.hasWon = hasWon;
     }
 
     private void render() {
@@ -32,7 +31,7 @@ public class EndScreen extends Screen {
 
         // Decide whether to print win or lose message
         final String message;
-        if (win) {
+        if (hasWon) {
             message = WIN_TEXT;
         } else {
             message = LOSE_TEXT;
@@ -48,7 +47,7 @@ public class EndScreen extends Screen {
 
     private void handleInput(Input input) {
         if (input.wasPressed(Keys.SPACE)) {
-            screenManager.setScreen(new StartScreen(screenManager));
+            ScreenManager.setScreen(new StartScreen());
         }
     }
 
