@@ -5,6 +5,7 @@ import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
+import bagel.DrawOptions;
 import bagel.Input;
 
 public class RenderSystem extends GameSystem {
@@ -18,13 +19,12 @@ public class RenderSystem extends GameSystem {
     public void update(Input input) {
         // Update and render everything
         for (Entity entity : entities) {
-            entity.render();
-        }
+            RenderComponent renderComponent = entity.getComponent(RenderComponent.class);
 
-        for (Lane lane : gameManager.getLanes().values()) {
-            lane.render();
-            for (Entity note : lane.getChildren()) {
-                note.render();
+            if (renderComponent.hasDrawOptions()) {
+                renderComponent.getSprite().draw(entity.getX(), entity.getY(), renderComponent.getDrawOptions());
+            } else {
+                renderComponent.getSprite().draw(entity.getX(), entity.getY());
             }
         }
     }

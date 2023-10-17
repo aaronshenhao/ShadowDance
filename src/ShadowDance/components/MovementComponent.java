@@ -12,7 +12,20 @@ public class MovementComponent extends Component {
         this.velocity = velocity;
     }
 
+    /**
+     * Returns a reference to the velocity.
+     * @return the velocity.
+     */
     public Vector2D getVelocity() {
         return velocity;
+    }
+
+    /**
+     * Sets the velocity to the given x and y values.
+     * @param x the x value.
+     * @param y the y value.
+     */
+    public void setVelocity(double x, double y) {
+        velocity.set(x, y);
     }
 }

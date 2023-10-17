@@ -31,6 +31,7 @@ public abstract class LevelScreen extends Screen {
         if (gameManager.isActive()) {
             return;
         }
+        // Change to win or lose screen if game has ended.
         if (gameManager.getScore() < targetScore) {
             screenManager.setScreen(new EndScreen(screenManager, false));
         } else {

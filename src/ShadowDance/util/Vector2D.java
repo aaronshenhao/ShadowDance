@@ -21,8 +21,19 @@ public class Vector2D {
      * @return this vector after the operation.
      */
     public Vector2D add(Vector2D vector) {
-        this.x += vector.x;
-        this.y += vector.y;
+        add(vector.x, vector.y);
+        return this;
+    }
+
+    /**
+     * Adds the given x and y values to this vector.
+     * @param x the x value.
+     * @param y the y value.
+     * @return this vector after the operation.
+     */
+    public Vector2D add(double x, double y) {
+        this.x += x;
+        this.y += y;
         return this;
     }
 
@@ -32,8 +43,19 @@ public class Vector2D {
      * @return this vector after the operation.
      */
     public Vector2D sub(Vector2D vector) {
-        this.x -= vector.x;
-        this.y -= vector.y;
+        sub(vector.x, vector.y);
+        return this;
+    }
+
+    /**
+     * Subtracts the given x and y values to this vector.
+     * @param x the x value.
+     * @param y the y value.
+     * @return this vector after the operation.
+     */
+    public Vector2D sub(double x, double y) {
+        this.x -= x;
+        this.y -= y;
         return this;
     }
 
@@ -145,6 +167,29 @@ public class Vector2D {
         return dx * dx + dy * dy;
     }
 
+    /**
+     * Sets each component to the given x and y values.
+     * @param x the x value.
+     * @param y the y value.
+     */
+    public void set(double x, double y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    /**
+     * Copies the given vector's x and y values into this vector.
+     * @param vector the other vector.
+     */
+    public void set(Vector2D vector) {
+        this.x = vector.x;
+        this.y = vector.y;
+    }
+
+    /**
+     * Creates a new vector identical to this one.
+     * @return the new vector.
+     */
     public Vector2D copy() {
         return new Vector2D(x, y);
     }

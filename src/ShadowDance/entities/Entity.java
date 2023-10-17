@@ -4,6 +4,7 @@ import ShadowDance.components.Component;
 import ShadowDance.util.Vector2D;
 import bagel.Image;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -14,17 +15,12 @@ import java.util.HashSet;
  * Entities should ideally not know about each other, and interactions should be handled using systems.
  */
 public abstract class Entity {
-    protected ParentEntity<?> parent;
+//    protected ParentEntity<?> parent;
     protected final HashMap<Class<? extends Component>, Component> components = new HashMap<>();
 
     protected Vector2D position = new Vector2D();
-    protected Image sprite;
 
     public void update() {
-    }
-
-    public void render() {
-        sprite.draw(position.getX(), position.getY());
     }
 
     public Vector2D getPos() {
@@ -34,6 +30,10 @@ public abstract class Entity {
 
     public void addToPos(Vector2D vec) {
         position.add(vec);
+    }
+
+    public void addToPos(double x, double y) {
+        position.add(x, y);
     }
 
     public double getX() {
@@ -52,17 +52,34 @@ public abstract class Entity {
         position.setY(y);
     }
 
-    public ParentEntity<?> getParent() {
-        return parent;
-    }
-
-    public void removeParent() {
-        parent = null;
-    }
-
-    public boolean isParent() {
-        return false;
-    }
+//    public ParentEntity<?> getParent() {
+//        return parent;
+//    }
+//
+//    public void removeParent() {
+//        parent = null;
+//    }
+//
+//    public boolean isParent() {
+//        return false;
+//    }
+//
+//    public void addChild(Entity child) {
+//        throw new UnsupportedOperationException("Tried to add a child to a non-parent entity.");
+//    }
+//
+//    public void removeChild(Entity child) {
+//        throw new UnsupportedOperationException("Tried to remove a child of a non-parent entity.");
+//
+//    }
+//
+//    public Collection<Entity> getChildren() {
+//        throw new UnsupportedOperationException("Tried to get children of a non-parent entity.");
+//    }
+//
+//    public void clearChildren() {
+//        throw new UnsupportedOperationException("Tried to clear children of a non-parent entity.");
+//    }
 
     /**
      * Adds the given components to the entity.

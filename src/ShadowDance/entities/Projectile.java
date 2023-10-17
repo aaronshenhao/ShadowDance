@@ -6,24 +6,17 @@ import ShadowDance.util.Vector2D;
 import bagel.DrawOptions;
 import bagel.Image;
 
+/**
+ * A projectile, which can move in 2D space.
+ */
 public class Projectile extends Entity {
-    private final DrawOptions drawOptions;
-
-
     public Projectile(Vector2D position, Vector2D velocity, Image sprite) {
         this.position = position;
-        this.sprite = sprite;
 
         // Rotate projectile to match direction
-        drawOptions = new DrawOptions();
-        drawOptions.setRotation(velocity.getAngle());
+        DrawOptions drawOptions = new DrawOptions().setRotation(velocity.getAngle());
 
-        addComponents(new RenderComponent(position, sprite),
+        addComponents(new RenderComponent(sprite, drawOptions),
                       new MovementComponent(velocity));
-    }
-
-    @Override
-    public void render() {
-        sprite.draw(position.getX(), position.getY(), drawOptions);
     }
 }

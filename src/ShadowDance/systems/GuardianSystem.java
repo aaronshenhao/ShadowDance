@@ -1,6 +1,6 @@
 package ShadowDance.systems;
 import ShadowDance.TrackedEntitiesSet;
-import ShadowDance.components.SideWaysMovementComponent;
+import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
 
@@ -13,7 +13,7 @@ import bagel.Keys;
  * This system controls the guardian's firing of projectiles at enemies. Enemies are  identified by entities
  * that contain a SidewaysMovementComponent.
  */
-public class GuardianGameSystem extends GameSystem {
+public class GuardianSystem extends GameSystem {
     private static final int GUARDIAN_X = 800;
     private static final int GUARDIAN_Y = 600;
     private static final int PROJECTILE_SPEED = 6;
@@ -23,14 +23,14 @@ public class GuardianGameSystem extends GameSystem {
     private final Guardian guardian;
     private final TrackedEntitiesSet enemies;
 
-    public GuardianGameSystem(GameManager gameManager) {
+    public GuardianSystem(GameManager gameManager) {
         super(gameManager);
 
         // Create a guardian, and get enemies.
         guardian = new Guardian(new Vector2D(GUARDIAN_X, GUARDIAN_Y), GUARDIAN_SPRITE);
         entityManager.addEntity(guardian);
 
-        enemies = entityManager.trackEntitiesWith(SideWaysMovementComponent.class);
+        enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
     }
 
     @Override

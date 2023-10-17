@@ -3,6 +3,7 @@ package ShadowDance;
 import ShadowDance.config.ScoreLabel;
 import ShadowDance.entities.*;
 import ShadowDance.systems.GameSystem;
+import ShadowDance.systems.LoaderSystem;
 import bagel.*;
 
 import java.util.*;
@@ -17,28 +18,29 @@ public class GameManager  {
     private final static Font SCORE_FONT = new Font("res/FSO8BITR.ttf", SCORE_FONT_SIZE);
     private final static Font MESSAGE_FONT = new Font("res/FSO8BITR.ttf", MESSAGE_FONT_SIZE);
 
-    public static final int DEFAULT_NOTE_SPEED = 2;
 
     private int frame = 0;
     private int score = 0;
     private int scoreMultiplier = 1;
+    private int speedOffset = 0;
 
     private String activeMessage = null;
+    private boolean hasQueuedNotes = true;
+    private boolean hasActiveNotes = true;
 
     private int activeMessageLifetime = 0;
     private int scoreMultiplierLifetime = 0;
 
     EntityManager entityManager;
-    private final PriorityQueue<Note> queuedNotes = new PriorityQueue<>();
-    private final HashMap<String, Lane> lanes = new HashMap<>();
-    private final LinkedHashSet<Projectile> projectiles = new LinkedHashSet<>();
+
+    private final String worldFilePath;
+//    private final HashMap<String, Lane> lanes = new HashMap<>();
 
     private final ArrayList<GameSystem> gameSystems = new ArrayList<>();
 
     public GameManager(String worldFilePath) {
         entityManager = new EntityManager();
-        Loader loader = new Loader(this);
-        loader.loadLevel(worldFilePath);
+        this.worldFilePath = worldFilePath;
     }
 
     public void addSystems(GameSystem... gameSystems) {
@@ -50,10 +52,6 @@ public class GameManager  {
      * Allows the game to exit when the escape key is pressed.
      */
     public void update(Input input) {
-        if (input.wasPressed(Keys.ESCAPE)){
-            Window.close();
-        }
-
         for (GameSystem gameSystem : gameSystems) {
             gameSystem.update(input);
         }
@@ -125,46 +123,12 @@ public class GameManager  {
         this.score += score;
     }
 
-    public LinkedHashSet<Projectile> getProjectiles() {
-        return projectiles;
-    }
-
-    public HashMap<String, Lane> getLanes() {
-        return lanes;
-    }
-
-    public void addProjectile(Projectile projectile) {
-        projectiles.add(projectile);
-    }
-
-    public void removeProjectile(Projectile projectile) {
-        projectiles.remove(projectile);
-    }
-
-    public void removeProjectiles(Iterable<Projectile> projectiles) {
-        for (Projectile projectile : projectiles) {
-            this.projectiles.remove(projectile);
-        }
-    }
-
     /**
      * Checks whether there are any notes left.
      * @return false if no notes left (queued and active), otherwise true.
      */
     public boolean isActive() {
-        // Check no notes in lanes
-        for (Lane lane : lanes.values()) {
-            if (!lane.getChildren().isEmpty()) {
-                return true;
-            }
-        }
-
-        // Check no queued notes
-        return !queuedNotes.isEmpty();
-    }
-
-    public PriorityQueue<Note> getQueuedNotes() {
-        return queuedNotes;
+        return hasQueuedNotes || hasActiveNotes;
     }
 
     public int getScore() {
@@ -173,5 +137,33 @@ public class GameManager  {
 
     public EntityManager getEntityManager() {
         return entityManager;
+    }
+
+    public String getWorldFilePath() {
+        return worldFilePath;
+    }
+
+    public int getSpeedOffset() {
+        return speedOffset;
+    }
+
+    public void setSpeedOffset(int speedOffset) {
+        this.speedOffset = speedOffset;
+    }
+
+    public boolean hasQueuedNotes() {
+        return hasQueuedNotes;
+    }
+
+    public boolean hasActiveNotes() {
+        return hasActiveNotes;
+    }
+
+    public void setHasQueuedNotes(boolean value) {
+        hasQueuedNotes = value;
+    }
+
+    public void setHasActiveNotes(boolean value) {
+        hasActiveNotes = value;
     }
 }

@@ -13,8 +13,9 @@ public class Level2Screen extends LevelScreen {
     public Level2Screen(ScreenManager screenManager) {
         super(screenManager, TARGET_SCORE);
         gameManager = new GameManager(WORLD_FILE_PATH);
-        gameManager.addSystems(new UpdateSystem(gameManager),
-                new LaneGameSystem(gameManager),
-                new RenderSystem(gameManager));
+        gameManager.addSystems(new LoaderSystem(gameManager),
+                               new NoteMovementSystem(gameManager),
+                               new LaneSystem(gameManager),
+                               new RenderSystem(gameManager));
     }
 }

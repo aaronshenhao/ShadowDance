@@ -13,13 +13,14 @@ public class Level3Screen extends LevelScreen {
     public Level3Screen(ScreenManager screenManager) {
         super(screenManager, TARGET_SCORE);
         gameManager = new GameManager(WORLD_FILE_PATH);
-        gameManager.addSystems(new UpdateSystem(gameManager),
-                new LaneGameSystem(gameManager),
-                new EnemyGameSystem(gameManager),
-                new GuardianGameSystem(gameManager),
-                new SidewaysMovementSystem(gameManager),
-                new MovementSystem(gameManager),
-                new CollisionGameSystem(gameManager),
-                new RenderSystem(gameManager));
+        gameManager.addSystems(new LoaderSystem(gameManager),
+                               new NoteMovementSystem(gameManager),
+                               new LaneSystem(gameManager),
+                               new EnemySystem(gameManager),
+                               new GuardianSystem(gameManager),
+                               new SidewaysMovementSystem(gameManager),
+                               new MovementSystem(gameManager),
+                               new CollisionSystem(gameManager),
+                               new RenderSystem(gameManager));
     }
 }

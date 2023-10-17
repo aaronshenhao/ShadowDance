@@ -3,7 +3,7 @@ package ShadowDance.components;
 /**
  * An entity with this component will just move from side to side between xMin and xMax.
  */
-public class SideWaysMovementComponent extends Component {
+public class SidewaysMovementComponent extends Component {
     int xMin;
     int xMax;
     private int speed;
@@ -14,7 +14,7 @@ public class SideWaysMovementComponent extends Component {
      * @param xMax the maximum x bound.
      * @param speed the speed.
      */
-    public SideWaysMovementComponent(int xMin, int xMax, int speed) {
+    public SidewaysMovementComponent(int xMin, int xMax, int speed) {
         this.xMin = xMin;
         this.xMax = xMax;
         this.speed = speed;

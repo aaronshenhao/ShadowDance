@@ -2,13 +2,13 @@ package ShadowDance;
 
 import ShadowDance.components.Component;
 import ShadowDance.entities.Entity;
-import ShadowDance.entities.ParentEntity;
+//import ShadowDance.entities.ParentEntity;
 
 import java.util.*;
 
 public class EntityManager {
-    private static final HashSet<Entity> entities = new HashSet<>();
-    private static final HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet> trackedComponentSets = new HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet>();
+    private final HashSet<Entity> entities = new HashSet<>();
+    private final HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet> trackedComponentSets = new HashMap<>();
 
     /**
      * Start tracking entities with the given set of components, if not already tracking.
@@ -74,17 +74,17 @@ public class EntityManager {
     private boolean containsComponents(Entity entity, HashSet<Class<? extends Component>> componentSet) {
         return entity.getComponentClasses().containsAll(componentSet);
     }
-
-    /**
-     * Removes an entity properly by unlinking any parents or children, as well as untracking it.
-     * @param entity the entity to remove.
-     */
-    public void removeEntity(ParentEntity<?> entity) {
-        stopTracking(entity);
-        unlinkParents(entity);
-        unlinkChildren(entity);
-        entities.remove(entity);
-    }
+//
+//    /**
+//     * Removes an entity properly by unlinking any parents or children, as well as untracking it.
+//     * @param entity the entity to remove.
+//     */
+//    public void removeEntity(ParentEntity<?> entity) {
+//        stopTracking(entity);
+//        unlinkParents(entity);
+//        unlinkChildren(entity);
+//        entities.remove(entity);
+//    }
 
     /**
      * Removes an entity properly by unlinking any parents or children.
@@ -92,7 +92,7 @@ public class EntityManager {
      */
     public void removeEntity(Entity entity) {
         stopTracking(entity);
-        unlinkChildren(entity);
+//        unlinkChildren(entity);
         entities.remove(entity);
     }
 
@@ -102,19 +102,19 @@ public class EntityManager {
         }
     }
 
-    private void unlinkParents(ParentEntity<?> entity) {
-        // Unlink parents
-        for (Entity child : entity.getChildren()) {
-            child.removeParent();
-        }
-    }
-
-    private void unlinkChildren(Entity entity) {
-        ParentEntity<?> parent = entity.getParent();
-        if (parent != null) {
-            parent.removeChild(entity);
-        }
-    }
+//    private void unlinkParents(ParentEntity<?> entity) {
+//        // Unlink parents
+//        for (Entity child : entity.getChildren()) {
+//            child.removeParent();
+//        }
+//    }
+//
+//    private void unlinkChildren(Entity entity) {
+//        ParentEntity<?> parent = entity.getParent();
+//        if (parent != null) {
+//            parent.removeChild(entity);
+//        }
+//    }
 
     public void removeEntities(Iterable<Entity> entities) {
         for (Entity entity : entities) {

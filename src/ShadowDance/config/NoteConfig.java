@@ -3,12 +3,15 @@ package ShadowDance.config;
 import bagel.Image;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 
 /**
- * This enum groups each note's sprite with their associated lanes and note types.
- * It also contains methods for looking up the sprite, given the lane and note type.
+ * This enum groups each note's sprite with their associated lanes and note types, and contains a method for finding
+ * the correct sprite, given a note's designated lane and type. Also contains a list of special notes for checking if
+ * a note is special.
  * Lane and note names are expected to be capitalized.
+ * A note with "Any" as its land type means that its note type uses the same sprite no matter which lane it appears in.
  */
 public enum NoteConfig {
     NOTE_UP("Up", "Normal", "res/noteUp.png"),
@@ -25,13 +28,25 @@ public enum NoteConfig {
     NOTE_SLOW_DOWN("Special", "SlowDown", "res/noteSlowDown.png");
 
     private static final HashMap<Map.Entry<String, String>, Image> noteSpriteMap = new HashMap<>();
+    private static final HashSet<String> multilaneNoteTypes = new HashSet<>();
+    private static final HashSet<String> specialNoteTypes = new HashSet<>();
 
     private final String laneType;
     private final String noteType;
     private final String resourcePath;
 
+    // Static constructor for keeping track of special note types
     static {
         for (NoteConfig sprite : NoteConfig.values()) {
+            // Check if it should be stored in the tracked note types
+            if (sprite.laneType.equals("Any")) {
+                multilaneNoteTypes.add(sprite.noteType);
+            }
+            if (!sprite.noteType.equals("Normal") && !sprite.noteType.equals("Hold")) {
+                specialNoteTypes.add(sprite.noteType);
+            }
+
+            // Add an entry to the sprite map
             noteSpriteMap.put(Map.entry(sprite.laneType, sprite.noteType), new Image(sprite.resourcePath));
         }
     }
@@ -43,12 +58,28 @@ public enum NoteConfig {
     }
 
     /**
-     * Returns a reference to the sprite image corresponding to the lane type and note type.
-     * @param laneType
+     * Given a note's designated lane and its type, returns the appropriate sprite to use.
+     *
+     * @param laneType the lane type.
+     * @param noteType the note type.
+     * @return a reference to the sprite object.
+     */
+    public static Image getSprite(String laneType, String noteType) {
+        // Check if it needs to be referenced with an "Any" lane type
+        if (multilaneNoteTypes.contains(noteType)) {
+            return noteSpriteMap.get(Map.entry("Any", noteType));
+        }
+
+        // Retrieve sprite from sprite map
+        return noteSpriteMap.get(Map.entry(laneType, noteType));
+    }
+
+    /**
+     * Checks if a note
      * @param noteType
      * @return
      */
-    public static Image getSprite(String laneType, String noteType) {
-        return noteSpriteMap.get(Map.entry(laneType, noteType));
+    public static boolean isSpecial(String noteType) {
+        return specialNoteTypes.contains(noteType);
     }
 }
