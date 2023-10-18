@@ -1,6 +1,7 @@
 package ShadowDance.entities;
 
 import ShadowDance.components.LaneComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.util.Vector2D;
 import bagel.Image;
@@ -18,9 +19,8 @@ public class Lane extends Entity {
      * @param sprite   a bagel.Image object.
      */
     public Lane(String type, Vector2D position, Image sprite) {
-//        super(new LinkedHashSet<>());
-        this.position = position;
-        addComponents(new RenderComponent(sprite),
+        addComponents(new PositionComponent(position),
+                      new RenderComponent(sprite),
                       new LaneComponent(type));
     }
 }

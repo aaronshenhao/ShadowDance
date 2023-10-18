@@ -1,9 +1,7 @@
 package ShadowDance;
 
 import ShadowDance.config.ScoreLabel;
-import ShadowDance.entities.*;
 import ShadowDance.systems.GameSystem;
-import ShadowDance.systems.LoaderSystem;
 import bagel.*;
 
 import java.util.*;
@@ -30,7 +28,7 @@ public class GameManager  {
     private int activeMessageLifetime = 0;
     private int scoreMultiplierLifetime = 0;
 
-    EntityManager entityManager;
+    private final EntityManager entityManager;
     private final ArrayList<GameSystem> gameSystems = new ArrayList<>();
 
     private final String worldFilePath;
@@ -44,6 +42,10 @@ public class GameManager  {
         this.worldFilePath = worldFilePath;
     }
 
+    /**
+     * Loads the systems into the game
+     * @param gameSystems
+     */
     public void addSystems(GameSystem... gameSystems) {
         this.gameSystems.addAll(Arrays.asList(gameSystems));
     }
@@ -146,14 +148,6 @@ public class GameManager  {
 
     public void setSpeedOffset(int speedOffset) {
         this.speedOffset = speedOffset;
-    }
-
-    public boolean hasQueuedNotes() {
-        return hasQueuedNotes;
-    }
-
-    public boolean hasActiveNotes() {
-        return hasActiveNotes;
     }
 
     public void setHasQueuedNotes(boolean value) {

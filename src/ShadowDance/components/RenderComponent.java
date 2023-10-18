@@ -1,6 +1,5 @@
 package ShadowDance.components;
 
-import ShadowDance.util.Vector2D;
 import bagel.DrawOptions;
 import bagel.Image;
 

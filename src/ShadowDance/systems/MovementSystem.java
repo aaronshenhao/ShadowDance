@@ -3,6 +3,7 @@ package ShadowDance.systems;
 import ShadowDance.GameManager;
 import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.MovementComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.entities.Entity;
 import bagel.Input;
 
@@ -27,8 +28,9 @@ public class MovementSystem extends GameSystem {
     @Override
     public void update(Input input) {
         for (Entity entity : entities) {
+            PositionComponent posComp = entity.getComponent(PositionComponent.class);
             MovementComponent component = entity.getComponent(MovementComponent.class);
-            entity.addToPos(component.getVelocity());
+            posComp.add(component.getVelocity());
         }
     }
 }

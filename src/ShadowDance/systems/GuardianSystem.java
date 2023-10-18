@@ -1,6 +1,7 @@
 package ShadowDance.systems;
 
 import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
@@ -54,8 +55,8 @@ public class GuardianSystem extends GameSystem {
     private void shootNearestEnemy() {
         Entity enemy = getNearestEnemy();
         if (enemy != null) {
-            Vector2D origin = guardian.getPos();
-            Vector2D velocity = enemy.getPos().sub(origin).setMag(PROJECTILE_SPEED);
+            Vector2D origin = guardian.getComponent(PositionComponent.class).getPos();
+            Vector2D velocity = enemy.getComponent(PositionComponent.class).getPos().sub(origin).setMag(PROJECTILE_SPEED);
 
             // Launch projectile towards enemy
             entityManager.addEntity(new Projectile(origin, velocity, PROJECTILE_SPRITE));
@@ -68,7 +69,10 @@ public class GuardianSystem extends GameSystem {
 
         for (Entity enemy : enemies) {
             // Check if enemy is closest
-            double dist2 = guardian.getPos().sqDist(enemy.getPos());
+            Vector2D guardianPos = guardian.getComponent(PositionComponent.class).getPos();
+            Vector2D enemyPos = enemy.getComponent(PositionComponent.class).getPos();
+
+            double dist2 = guardianPos.sqDistTo(enemyPos);
             if (dist2 < minDist2) {
                 closestEnemy = enemy;
                 minDist2 = dist2;

@@ -153,15 +153,15 @@ public class Vector2D {
      * Calculates distance to the given vector.
      * @param vector the other vector.
      */
-    public double dist(Vector2D vector) {
-        return Math.sqrt(sqDist(vector));
+    public double distTo(Vector2D vector) {
+        return Math.sqrt(sqDistTo(vector));
     }
 
     /**
      * Calculates the squared distance to the given vector. Use this
      * @param vector the other vector.
      */
-    public double sqDist(Vector2D vector) {
+    public double sqDistTo(Vector2D vector) {
         double dx = vector.x - x;
         double dy = vector.y - y;
         return dx * dx + dy * dy;

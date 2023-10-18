@@ -1,10 +1,7 @@
 package ShadowDance.entities;
 
 import ShadowDance.components.Component;
-import ShadowDance.util.Vector2D;
-import bagel.Image;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 
@@ -24,65 +21,6 @@ import java.util.HashSet;
 public class Entity {
 //    protected ParentEntity<?> parent;
     protected final HashMap<Class<? extends Component>, Component> components = new HashMap<>();
-
-    protected Vector2D position = new Vector2D();
-
-    /**
-     * Returns a copy of the position vector. Returning a copy reduces weird bugs.
-     * @return a copy of the position vector.
-     */
-    public Vector2D getPos() {
-        return position.copy();
-    }
-
-    /**
-     * Adds the given vector to the current position.
-     * @param vec a vector.
-     */
-    public void addToPos(Vector2D vec) {
-        position.add(vec);
-    }
-
-    /**
-     * Adds the given coordinates to the current position.
-     * @param x the x-coordinate.
-     * @param y the y-coordinate.
-     */
-    public void addToPos(double x, double y) {
-        position.add(x, y);
-    }
-
-    /**
-     * Returns the x-coordinate of the position.
-     * @return the x-coordinate.
-     */
-    public double getX() {
-        return position.getX();
-    }
-
-    /**
-     * Returns the y-coordinate of the position.
-     * @return the y-coordinate.
-     */
-    public double getY() {
-        return position.getY();
-    }
-
-    /**
-     * Sets the x-coordinate of the position.
-     * @param x the x-coordinate.
-     */
-    public void setX(double x) {
-        position.setX(x);
-    }
-
-    /**
-     * Sets the y-coordinate of the position.
-     * @param y the y-coordinate.
-     */
-    public void setY(double y) {
-        position.setY(y);
-    }
 
 //    public ParentEntity<?> getParent() {
 //        return parent;

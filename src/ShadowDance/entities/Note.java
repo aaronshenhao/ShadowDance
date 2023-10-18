@@ -2,6 +2,7 @@ package ShadowDance.entities;
 
 import ShadowDance.components.NoteComponent;
 import ShadowDance.components.NoteMovementComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.util.Vector2D;
 import bagel.Image;
@@ -22,9 +23,9 @@ public class Note extends Entity {
      * @param sprite a bagel.Image object representing the sprite.
      */
     public Note(String type, boolean special, Entity lane, int frame, Vector2D position, int speed, Image sprite) {
-        this.position = position;
 
-        addComponents(new RenderComponent(sprite),
+        addComponents(new PositionComponent(position),
+                      new RenderComponent(sprite),
                       new NoteComponent(type, special, lane, frame),
                       new NoteMovementComponent(speed));
     }

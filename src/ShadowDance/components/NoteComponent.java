@@ -1,7 +1,6 @@
 package ShadowDance.components;
 
 import ShadowDance.entities.Entity;
-import ShadowDance.entities.Lane;
 
 /**
  * A note component, containing all the necessary data for normal and hold notes. Keeps track of a note's type,

@@ -1,5 +1,6 @@
 package ShadowDance.entities;
 
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.util.Vector2D;
 import bagel.Image;
@@ -14,8 +15,7 @@ public class Guardian extends Entity {
      * @param sprite a bagel.Image object representing the sprite.
      */
     public Guardian(Vector2D position, Image sprite) {
-        this.addComponents(new RenderComponent(sprite));
-
-        this.position = position;
+        this.addComponents(new PositionComponent(position),
+                           new RenderComponent(sprite));
     }
 }

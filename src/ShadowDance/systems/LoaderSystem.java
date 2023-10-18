@@ -3,6 +3,7 @@ package ShadowDance.systems;
 import ShadowDance.GameManager;
 import ShadowDance.components.LaneComponent;
 import ShadowDance.components.NoteComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.config.*;
 import ShadowDance.entities.*;
 import ShadowDance.util.Vector2D;
@@ -100,7 +101,7 @@ public class LoaderSystem extends GameSystem {
     private void addNote(String laneType, String noteType, int frame) {
         // Create note and add to queue
         Lane lane = lanes.get(laneType);
-        Vector2D position = new Vector2D(lane.getX(), NOTE_START_Y_POS);
+        Vector2D position = new Vector2D(lane.getComponent(PositionComponent.class).getX(), NOTE_START_Y_POS);
         Image noteSprite = NoteConfig.getSprite(laneType, noteType);
         boolean isSpecial = NoteConfig.isSpecial(noteType);
 

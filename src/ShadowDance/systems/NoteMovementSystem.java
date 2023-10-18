@@ -3,6 +3,7 @@ package ShadowDance.systems;
 import ShadowDance.GameManager;
 import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.NoteMovementComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.entities.Entity;
 import bagel.Input;
 
@@ -31,7 +32,7 @@ public class NoteMovementSystem extends GameSystem {
     public void update(Input input) {
         for (Entity entity : entities) {
             // Apply any speed offsets as well
-            entity.addToPos(0, DEFAULT_NOTE_SPEED + gameManager.getSpeedOffset());
+            entity.getComponent(PositionComponent.class).add(0, DEFAULT_NOTE_SPEED + gameManager.getSpeedOffset());
         }
     }
 }

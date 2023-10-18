@@ -2,17 +2,14 @@ package ShadowDance.systems;
 
 import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.LaneComponent;
-import ShadowDance.components.MovementComponent;
 import ShadowDance.components.NoteComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.config.*;
 import ShadowDance.entities.*;
 
 import ShadowDance.GameManager;
-import ShadowDance.util.Vector2D;
 import bagel.Input;
-import bagel.Keys;
 
-import java.sql.SQLOutput;
 import java.util.HashMap;
 
 /**
@@ -137,7 +134,7 @@ public class LaneSystem extends GameSystem {
             entityManager.removeEntity(note);
 
             // Update score based on the distance
-            double noteY = note.getY() - HALF_NOTE_HEIGHT;
+            double noteY = note.getComponent(PositionComponent.class).getY() - HALF_NOTE_HEIGHT;
             updateScore(Math.abs(laneComponent.getTargetY() - noteY));
         }
     }
@@ -146,7 +143,7 @@ public class LaneSystem extends GameSystem {
     private void handleHoldNote(LaneComponent laneComponent, Entity note, NoteComponent noteComponent) {
         // Start holding note and update score based on distance to start.
         laneComponent.setHoldNote(note);
-        double noteY = note.getY() + HALF_NOTE_HEIGHT;
+        double noteY = note.getComponent(PositionComponent.class).getY() + HALF_NOTE_HEIGHT;
         updateScore(Math.abs(laneComponent.getTargetY() - noteY));
     }
 
@@ -186,18 +183,14 @@ public class LaneSystem extends GameSystem {
     private void applySpeedUp() {
         gameManager.displayMessage("Speed Up");
         gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
-        System.out.println("Speed offset before speed up: " + gameManager.getSpeedOffset());
         gameManager.setSpeedOffset(gameManager.getSpeedOffset() + 1);
-        System.out.println("Speed offset after speed up: " + gameManager.getSpeedOffset());
     }
 
     private void applySlowDown() {
         gameManager.displayMessage("Slow Down");
         gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
         // Make sure speed doesn't reach 0 or else notes won't move
-        System.out.println("Speed offset before slow down: " + gameManager.getSpeedOffset());
         int newSpeedOffset = Math.max(0, gameManager.getSpeedOffset() - 1);
-        System.out.println("Speed offset after slow down: " + gameManager.getSpeedOffset());
         gameManager.setSpeedOffset(newSpeedOffset);
     }
 
@@ -225,7 +218,7 @@ public class LaneSystem extends GameSystem {
      * @return The distance from the pressed note from the target.
      */
     private double calculateNoteDist(LaneComponent laneComponent, Entity note) {
-        return Math.abs(laneComponent.getTargetY() - note.getY());
+        return Math.abs(laneComponent.getTargetY() - note.getComponent(PositionComponent.class).getY());
     }
 
 
@@ -237,7 +230,7 @@ public class LaneSystem extends GameSystem {
         // Account for potentially more than one note going out of bounds at once, at high note speeds.
         while (true) {
             Entity note = laneComponent.peek();
-            if (note == null || note.getY() < gameManager.getWindowHeight()) {
+            if (note == null || note.getComponent(PositionComponent.class).getY() < gameManager.getWindowHeight()) {
                 break;
             }
             // Remove the note from the lane, but let out of bounds system handle removing it from entity manager.

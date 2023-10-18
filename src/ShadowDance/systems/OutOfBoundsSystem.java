@@ -4,11 +4,10 @@ import ShadowDance.GameManager;
 import ShadowDance.TrackedEntitiesSet;
 import ShadowDance.components.MovementComponent;
 import ShadowDance.components.NoteMovementComponent;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.entities.Entity;
 import bagel.Input;
 
-import javax.sound.midi.Track;
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -18,8 +17,8 @@ import java.util.List;
  * MovementComponent and NoteMovementComponent.
  */
 public class OutOfBoundsSystem extends GameSystem {
-    TrackedEntitiesSet projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
-    TrackedEntitiesSet notes = entityManager.trackEntitiesWith(NoteMovementComponent.class);
+    final TrackedEntitiesSet projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
+    final TrackedEntitiesSet notes = entityManager.trackEntitiesWith(NoteMovementComponent.class);
 
     /**
      * Initializes the system.
@@ -56,8 +55,8 @@ public class OutOfBoundsSystem extends GameSystem {
      * @param entity
      */
     private void checkBounds(Entity entity, List<Entity> results) {
-        double x = entity.getX();
-        double y = entity.getY();
+        double x = entity.getComponent(PositionComponent.class).getX();
+        double y = entity.getComponent(PositionComponent.class).getY();
         double maxWidth = gameManager.getWindowWidth();
         double maxHeight = gameManager.getWindowHeight();
 

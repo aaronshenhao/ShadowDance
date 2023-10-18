@@ -1,10 +1,7 @@
 package ShadowDance.systems;
 
 import ShadowDance.TrackedEntitiesSet;
-import ShadowDance.components.LaneComponent;
-import ShadowDance.components.MovementComponent;
-import ShadowDance.components.NoteComponent;
-import ShadowDance.components.SidewaysMovementComponent;
+import ShadowDance.components.*;
 import ShadowDance.entities.*;
 
 import ShadowDance.GameManager;
@@ -74,6 +71,8 @@ public class CollisionSystem extends GameSystem {
 
     private boolean isColliding(Entity a, Entity b, double collisionDist) {
         // Check if distance squared is less than minimum collision dist squared
-        return a.getPos().sqDist(b.getPos()) <= collisionDist * collisionDist;
+        PositionComponent posComponentA = a.getComponent(PositionComponent.class);
+        PositionComponent posComponentB = b.getComponent(PositionComponent.class);
+        return posComponentA.getPos().sqDistTo(posComponentB.getPos()) <= collisionDist * collisionDist;
     }
 }

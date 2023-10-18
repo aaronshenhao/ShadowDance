@@ -1,5 +1,6 @@
 package ShadowDance.entities;
 
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.util.Vector2D;
@@ -18,8 +19,8 @@ public class Enemy extends Entity {
      * @param sprite a bagel.Image object.
      */
     public Enemy(Vector2D position, int speed, int xMin, int xMax, Image sprite) {
-        this.position = position;
-        addComponents(new RenderComponent(sprite),
+        addComponents(new PositionComponent(position),
+                      new RenderComponent(sprite),
                       new SidewaysMovementComponent(xMin, xMax, speed));
     }
 }

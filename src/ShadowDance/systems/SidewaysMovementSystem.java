@@ -2,6 +2,7 @@ package ShadowDance.systems;
 
 import ShadowDance.GameManager;
 import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.components.PositionComponent;
 import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.entities.Entity;
 import bagel.Input;
@@ -31,14 +32,15 @@ public class SidewaysMovementSystem extends GameSystem {
     public void update(Input input) {
         for (Entity entity : entities) {
             // Flip direction if reach the edge
-            SidewaysMovementComponent component = entity.getComponent(SidewaysMovementComponent.class);
-            double x = entity.getX();
-            if (x <= component.getXMin() || x >= component.getXMax()) {
-                component.setSpeed(-component.getSpeed());
+            SidewaysMovementComponent movementComponent = entity.getComponent(SidewaysMovementComponent.class);
+            PositionComponent posComponent = entity.getComponent(PositionComponent.class);
+            double x = posComponent.getX();
+            if (x <= movementComponent.getXMin() || x >= movementComponent.getXMax()) {
+                movementComponent.setSpeed(-movementComponent.getSpeed());
             }
 
             // Update position
-            entity.setX(entity.getX() + component.getSpeed());
+            posComponent.setX(posComponent.getX() + movementComponent.getSpeed());
         }
     }
 }

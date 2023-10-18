@@ -1,6 +1,5 @@
 package ShadowDance.screens;
 
-import ShadowDance.components.NoteMovementComponent;
 import ShadowDance.systems.*;
 import ShadowDance.*;
 
