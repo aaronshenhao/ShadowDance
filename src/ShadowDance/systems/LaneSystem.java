@@ -186,14 +186,18 @@ public class LaneSystem extends GameSystem {
     private void applySpeedUp() {
         gameManager.displayMessage("Speed Up");
         gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
+        System.out.println("Speed offset before speed up: " + gameManager.getSpeedOffset());
         gameManager.setSpeedOffset(gameManager.getSpeedOffset() + 1);
+        System.out.println("Speed offset after speed up: " + gameManager.getSpeedOffset());
     }
 
     private void applySlowDown() {
         gameManager.displayMessage("Slow Down");
         gameManager.incScore(SPEED_UP_SLOW_DOWN_SCORE);
         // Make sure speed doesn't reach 0 or else notes won't move
-        int newSpeedOffset = Math.max(1, gameManager.getSpeedOffset() - 1);
+        System.out.println("Speed offset before slow down: " + gameManager.getSpeedOffset());
+        int newSpeedOffset = Math.max(0, gameManager.getSpeedOffset() - 1);
+        System.out.println("Speed offset after slow down: " + gameManager.getSpeedOffset());
         gameManager.setSpeedOffset(newSpeedOffset);
     }
 

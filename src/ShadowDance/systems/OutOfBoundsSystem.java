@@ -8,6 +8,9 @@ import ShadowDance.entities.Entity;
 import bagel.Input;
 
 import javax.sound.midi.Track;
+import java.util.ArrayList;
+import java.util.LinkedList;
+import java.util.List;
 
 /**
  * This system removes entities once they are well clear of the screen. This allows notes to not suddenly disappear as
@@ -35,24 +38,32 @@ public class OutOfBoundsSystem extends GameSystem {
      */
     @Override
     public void update(Input input) {
+        // Store entities to remove first to avoid concurrent modification exception.
+        LinkedList<Entity> entitiesToRemove = new LinkedList<>();
         for (Entity projectile : projectiles) {
-            checkBounds(projectile);
+            checkBounds(projectile, entitiesToRemove);
         }
         for (Entity note : notes) {
-            checkBounds(note);
+            checkBounds(note, entitiesToRemove);
         }
+
+        // Remove the entities
+        entityManager.removeEntities(entitiesToRemove);
     }
 
-    private void checkBounds(Entity entity) {
+    /**
+     * Given an entity and a results list, adds entity to the list if its out of bounds.
+     * @param entity
+     */
+    private void checkBounds(Entity entity, List<Entity> results) {
         double x = entity.getX();
         double y = entity.getY();
         double maxWidth = gameManager.getWindowWidth();
         double maxHeight = gameManager.getWindowHeight();
 
         // Assumes that largest object has a width and height equal to the window. Remove it once it gets out of range.
-        if (x < -maxWidth || x > gameManager.getWindowWidth() + maxWidth ||
-                y < -maxHeight || y > gameManager.getWindowHeight() + maxHeight) {
-            entityManager.removeEntity(entity);
+        if (x < -maxWidth || x > 2*maxWidth || y < -maxHeight || y > 2*maxHeight) {
+            results.add(entity);
         }
     }
 }
