@@ -1,6 +1,6 @@
 package ShadowDance.systems;
 
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.*;
 import ShadowDance.entities.*;
 
@@ -17,9 +17,9 @@ public class CollisionSystem extends GameSystem {
     private static final int NOTE_ENEMY_COLLISION_DIST = 104;
     private static final int PROJECTILE_ENEMY_COLLISION_DIST = 62;
 
-    private final TrackedEntitiesSet notes = entityManager.trackEntitiesWith(NoteComponent.class);;
-    private final TrackedEntitiesSet enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
-    private final TrackedEntitiesSet projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
+    private final TrackedEntities notes = entityManager.trackEntitiesWith(NoteComponent.class);;
+    private final TrackedEntities enemies = entityManager.trackEntitiesWith(SidewaysMovementComponent.class);
+    private final TrackedEntities projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
 
     /**
      * Initializes the system.

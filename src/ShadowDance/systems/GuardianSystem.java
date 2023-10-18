@@ -1,6 +1,6 @@
 package ShadowDance.systems;
 
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.PositionComponent;
 import ShadowDance.components.SidewaysMovementComponent;
 import ShadowDance.entities.*;
@@ -24,7 +24,7 @@ public class GuardianSystem extends GameSystem {
     private static final Image PROJECTILE_SPRITE = new Image("res/arrow.png");
 
     private final Guardian guardian;
-    private final TrackedEntitiesSet enemies;
+    private final TrackedEntities enemies;
 
     public GuardianSystem(GameManager gameManager) {
         super(gameManager);

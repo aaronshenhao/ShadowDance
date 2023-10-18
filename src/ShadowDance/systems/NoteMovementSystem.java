@@ -1,7 +1,7 @@
 package ShadowDance.systems;
 
 import ShadowDance.GameManager;
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.NoteMovementComponent;
 import ShadowDance.components.PositionComponent;
 import ShadowDance.entities.Entity;
@@ -13,7 +13,7 @@ import bagel.Input;
 public class NoteMovementSystem extends GameSystem {
     private static final int DEFAULT_NOTE_SPEED = 2;
 
-    private final TrackedEntitiesSet entities;
+    private final TrackedEntities entities;
 
     /**
      * Initializes the system.

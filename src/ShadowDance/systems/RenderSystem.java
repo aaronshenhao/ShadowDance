@@ -1,14 +1,11 @@
 package ShadowDance.systems;
 
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.PositionComponent;
 import ShadowDance.components.RenderComponent;
 import ShadowDance.entities.*;
 import ShadowDance.GameManager;
-import ShadowDance.util.Vector2D;
 import bagel.Input;
-
-import javax.swing.text.Position;
 
 /**
  * This system handles the rendering of all entities with RenderComponent. It renders their sprite at their position,
@@ -17,7 +14,7 @@ import javax.swing.text.Position;
  * creating attaching a different render component to an entity, and creating a new system to handle it.
  */
 public class RenderSystem extends GameSystem {
-    final TrackedEntitiesSet entities = entityManager.trackEntitiesWith(RenderComponent.class);
+    final TrackedEntities entities = entityManager.trackEntitiesWith(RenderComponent.class);
 
     public RenderSystem(GameManager gameManager) {
         super(gameManager);

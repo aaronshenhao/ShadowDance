@@ -1,7 +1,7 @@
 package ShadowDance.systems;
 
 import ShadowDance.GameManager;
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.MovementComponent;
 import ShadowDance.components.NoteMovementComponent;
 import ShadowDance.components.PositionComponent;
@@ -17,8 +17,8 @@ import java.util.List;
  * MovementComponent and NoteMovementComponent.
  */
 public class OutOfBoundsSystem extends GameSystem {
-    final TrackedEntitiesSet projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
-    final TrackedEntitiesSet notes = entityManager.trackEntitiesWith(NoteMovementComponent.class);
+    final TrackedEntities projectiles = entityManager.trackEntitiesWith(MovementComponent.class);
+    final TrackedEntities notes = entityManager.trackEntitiesWith(NoteMovementComponent.class);
 
     /**
      * Initializes the system.

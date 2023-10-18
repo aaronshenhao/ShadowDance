@@ -9,11 +9,11 @@ import java.util.*;
 /**
  * This class keeps track of all entities in the game. Systems ask this class to keep track of entities which contain
  * a given set of components. This allows systems to easily maintain a reference to an up-to-date list of entities of
- * interest.
+ * interest. Entities are ordered in the order they were added.
  */
 public class EntityManager {
-    private final HashSet<Entity> entities = new HashSet<>();
-    private final HashMap<HashSet<Class<? extends Component>>, TrackedEntitiesSet> trackedComponentSets = new HashMap<>();
+    private final LinkedHashSet<Entity> entities = new LinkedHashSet<>();
+    private final HashMap<HashSet<Class<? extends Component>>, TrackedEntities> trackedComponentSets = new HashMap<>();
 
     /**
      * Start tracking entities with the given set of components, if not already tracking.
@@ -22,7 +22,7 @@ public class EntityManager {
      * @param components the set of components.
      * @return a set of tracked entities, which will automatically update itself.
      */
-    public TrackedEntitiesSet trackEntitiesWith(Class<? extends Component>... components) {
+    public TrackedEntities trackEntitiesWith(Class<? extends Component>... components) {
         // Convert components to a set
         HashSet<Class<? extends Component>> componentSet = new HashSet<>(List.of(components));
 
@@ -41,8 +41,8 @@ public class EntityManager {
      * @param componentSet the set of components.
      * @return a set of tracked entities, which will automatically update itself.
      */
-    private TrackedEntitiesSet startTracking(HashSet<Class<? extends Component>> componentSet) {
-        HashSet<Entity> trackedEntities = new HashSet<>();
+    private TrackedEntities startTracking(HashSet<Class<? extends Component>> componentSet) {
+        TrackedEntities trackedEntities = new TrackedEntities(componentSet);
 
         // Get all entities that contain all components in the set of components.
         for (Entity entity : entities) {
@@ -51,11 +51,9 @@ public class EntityManager {
             }
         }
 
-        // Create new set of tracked entities and return it
-        TrackedEntitiesSet trackedEntitiesSet = new TrackedEntitiesSet(trackedEntities);
-        trackedComponentSets.put(componentSet, trackedEntitiesSet);
-
-        return trackedEntitiesSet;
+        // Put it in tracked components sets map
+        trackedComponentSets.put(componentSet, trackedEntities);
+        return trackedEntities;
     }
 
     /**
@@ -64,7 +62,7 @@ public class EntityManager {
      */
     public void addEntity(Entity entity) {
         // Add entity to tracked entities if it contains a set of tracked components
-        for (Map.Entry<HashSet<Class<? extends Component>>, TrackedEntitiesSet> entry
+        for (Map.Entry<HashSet<Class<? extends Component>>, TrackedEntities> entry
                 : trackedComponentSets.entrySet()) {
             HashSet<Class<? extends Component>> componentSet = entry.getKey();
 
@@ -98,7 +96,7 @@ public class EntityManager {
     }
 
     private void stopTracking(Entity entity) {
-        for (TrackedEntitiesSet entitySet : trackedComponentSets.values()) {
+        for (TrackedEntities entitySet : trackedComponentSets.values()) {
             entitySet.remove(entity);
         }
     }

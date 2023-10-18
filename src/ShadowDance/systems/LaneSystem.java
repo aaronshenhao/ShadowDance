@@ -1,6 +1,6 @@
 package ShadowDance.systems;
 
-import ShadowDance.TrackedEntitiesSet;
+import ShadowDance.TrackedEntities;
 import ShadowDance.components.LaneComponent;
 import ShadowDance.components.NoteComponent;
 import ShadowDance.components.PositionComponent;
@@ -27,7 +27,7 @@ public class LaneSystem extends GameSystem {
 
     private final static int SPEED_UP_SLOW_DOWN_SCORE = 15;
 
-    private final TrackedEntitiesSet lanes;
+    private final TrackedEntities lanes;
     private final HashMap<String, Entity> laneTypeMap = new HashMap<>();
 
     /**
