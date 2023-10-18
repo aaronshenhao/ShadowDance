@@ -7,8 +7,6 @@ import ShadowDance.entities.Entity;
  * whether it's special, the frame it spawns in, as well as its designated lane.
  */
 public class NoteComponent extends Component {
-    private final static int HOLD_NOTE_HALF_HEIGHT = 82;
-
     private final String type;
     private final boolean special;
     private final Entity lane;

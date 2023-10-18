@@ -16,7 +16,7 @@ public class ShadowDance extends AbstractGame  {
     private final static String GAME_TITLE = "SHADOW DANCE";
 
     /**
-     *
+     * Creates a new window and sets the starting screen.
      */
     public ShadowDance(){
         super(WINDOW_WIDTH, WINDOW_HEIGHT, GAME_TITLE);

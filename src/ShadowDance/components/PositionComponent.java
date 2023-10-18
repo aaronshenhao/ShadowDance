@@ -8,7 +8,7 @@ import ShadowDance.util.Vector2D;
  * we'd have to modify the Entity class, which makes reduces extensibility.
  */
 public class PositionComponent extends Component {
-    protected Vector2D position = new Vector2D();
+    protected Vector2D position;
 
     public PositionComponent(Vector2D position) {
         this.position = position;

@@ -10,7 +10,6 @@ public class RenderComponent extends Component {
     private final Image sprite;
     private DrawOptions drawOptions;
 
-
     /**
      * Constructs a RenderComponent with the given sprite. Ideally, this should be a reference to the sprite.
      * @param sprite the sprite.
