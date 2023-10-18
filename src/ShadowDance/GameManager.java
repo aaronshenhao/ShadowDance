@@ -55,19 +55,29 @@ public class GameManager  {
      * Allows the game to exit when the escape key is pressed.
      */
     public void update(Input input) {
+        // Update all systems
         for (GameSystem gameSystem : gameSystems) {
             gameSystem.update(input);
         }
 
-        updateScoreMultiplier();
-
-        frame += 1;
-
+        // Updates the score multiplier lifetime
+        if (scoreMultiplierLifetime > 0) {
+            scoreMultiplierLifetime -= 1;
+        } else {
+            scoreMultiplier = 1;
+        }
+        // Updates the message lifetime
         if (activeMessageLifetime > 0) {
             activeMessageLifetime -= 1;
         }
+        frame += 1;
+
     }
 
+    /**
+     * Gets the current frame number. Starts from 0.
+     * @return the current frame number.
+     */
     public long getFrame() {
         return frame;
     }
@@ -84,14 +94,6 @@ public class GameManager  {
         displayMessage(score.toString());
     }
 
-    private void updateScoreMultiplier() {
-        if (scoreMultiplierLifetime > 0) {
-            scoreMultiplierLifetime -= 1;
-        } else {
-            scoreMultiplier = 1;
-        }
-    }
-
     /**
      * Displays a score for a temporary period.
      * @param message the message to display.
@@ -101,10 +103,18 @@ public class GameManager  {
         activeMessageLifetime = MESSAGE_LIFETIME;
     }
 
+    /**
+     * Gets the current window height.
+     * @return the window height, in pixels.
+     */
     public int getWindowHeight() {
         return Window.getHeight();
     }
 
+    /**
+     * Gets the current window width.
+     * @return the window width, in pixels.
+     */
     public int getWindowWidth() {
         return Window.getWidth() ;
     }
@@ -118,6 +128,10 @@ public class GameManager  {
         scoreMultiplierLifetime = SCORE_MULTIPLIER_LIFETIME;
     }
 
+    /**
+     * Used to increase the score. Can be negative.
+     * @param score the score to increase by.
+     */
     public void incScore(int score) {
         this.score += score;
     }
@@ -130,38 +144,74 @@ public class GameManager  {
         return hasQueuedNotes || hasActiveNotes;
     }
 
+    /**
+     * Gets the score.
+     * @return gets the score of the game.
+     */
     public int getScore() {
         return score;
     }
 
+    /**
+     * Gets the entity manager.
+     * @return gets the current entity manager.
+     */
     public EntityManager getEntityManager() {
         return entityManager;
     }
 
+    /**
+     * Gets the path to the world file, that has data for the current level.
+     * @return the path to the world file.
+     */
     public String getWorldFilePath() {
         return worldFilePath;
     }
 
+    /**
+     * Gets the current speed offset applied in the game.
+     * @returns the speed offset, in pixels per frame.
+     */
     public int getSpeedOffset() {
         return speedOffset;
     }
 
+    /**
+     * Sets the current speed offset applied in the game.
+     * @param speedOffset the speed offset, in pixels per frame.
+     */
     public void setSpeedOffset(int speedOffset) {
         this.speedOffset = speedOffset;
     }
 
+    /**
+     * Sets a flag that shows if there are any notes that are yet to come.
+     * @param value true if there are still queued notes, otherwise false.
+     */
     public void setHasQueuedNotes(boolean value) {
         hasQueuedNotes = value;
     }
 
+    /**
+     * Sets a flag that shows if there are any active notes in lanes.
+     * @param value true if there are any notes in lanes, otherwise false.
+     */
     public void setHasActiveNotes(boolean value) {
         hasActiveNotes = value;
     }
 
+    /**
+     * Gets the last or current active message, if there is one.
+     * @return the last or current active message.
+     */
     public String getActiveMessage() {
         return activeMessage;
     }
 
+    /**
+     * Gets the amount of time remaining to display a message.
+     * @return the message's remaining lifetime, in frames.
+     */
     public int getActiveMessageLifetime() {
         return activeMessageLifetime;
     }

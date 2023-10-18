@@ -8,6 +8,10 @@ import ShadowDance.util.Vector2D;
 public class MovementComponent extends Component {
     private final Vector2D velocity;
 
+    /**
+     * Creates the movement component, given a velocity vector.
+     * @param velocity 2D velocity vector.
+     */
     public MovementComponent(Vector2D velocity) {
         this.velocity = velocity;
     }
